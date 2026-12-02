@@ -78,7 +78,8 @@ export const giftGroups = [
             {
                 "id": "elegoo-resin",
                 "title": "ELEGOO 8K ABS-Like Resin 3.0",
-                "note": "Space Grey, 2,000 g, 405 nm.",
+                "note": "Space Grey, 2,000 g, 405 nm. Price is per unit. You can buy more than one.",
+                "allowMultiple": true,
                 "image": "elegoo-resin.webp",
                 "query": "ELEGOO 8K ABS-Like Resin 3.0 Space Grey 2000g",
                 "priceCents": 3099

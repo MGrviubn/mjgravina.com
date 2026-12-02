@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="styles/theme.css">
     <link rel="stylesheet" href="styles/christmas.css">
     <script src="scripts/theme.js"></script>
-    <script type="module" src="scripts/christmas.mjs"></script>
+    <script type="module" src="scripts/christmas.mjs?v=resin-quantity-1"></script>
 </head>
 <body class="christmas-page" data-christmas-preview>
         <div class="theme-selector" hidden>
@@ -44,13 +44,18 @@
         <form method="dialog">
             <h2 id="gift-confirm-title"></h2>
             <p id="gift-confirm-question"></p>
+            <div class="gift-name" id="gift-quantity-field" hidden>
+                <label for="gift-quantity">Your total quantity</label>
+                <input id="gift-quantity" type="number" min="0" max="9999" step="1" required disabled aria-describedby="gift-quantity-note">
+                <small id="gift-quantity-note">Enter 0 to remove your amount.</small>
+            </div>
             <div class="gift-name" id="gift-name-field">
                 <label for="gift-name">Name or nickname (optional)</label>
                 <input id="gift-name" name="name" maxlength="40" autocomplete="off" aria-describedby="gift-name-note">
                 <small id="gift-name-note">Other visitors to this list can see the name you enter.</small>
             </div>
             <div class="gift-dialog-actions">
-                <button class="button" value="cancel" autofocus>Cancel</button>
+                <button class="button" value="cancel" formnovalidate autofocus>Cancel</button>
                 <button class="button" id="gift-confirm-action" value="confirm"></button>
             </div>
         </form>

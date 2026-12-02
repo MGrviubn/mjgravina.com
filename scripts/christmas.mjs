@@ -1,4 +1,4 @@
-import { giftGroups } from "./christmas-catalog.mjs";
+import { giftGroups } from "./christmas-catalog.mjs?v=resin-quantity-1";
 
 const preview = document.body.hasAttribute("data-christmas-preview");
 const status = document.querySelector("#gift-status");
@@ -6,11 +6,14 @@ const refresh = document.querySelector("#gift-refresh");
 const dialog = document.querySelector("#gift-confirm");
 const nameField = document.querySelector("#gift-name-field");
 const buyerName = document.querySelector("#gift-name");
+const quantityField = document.querySelector("#gift-quantity-field");
+const quantityInput = document.querySelector("#gift-quantity");
 const browserKeyName = "christmas-claim-key-2026";
 const api = "/api/christmas-list";
 const priceFormat = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const cards = new Map();
 let claims = new Map();
+let quantities = new Map();
 let ready = preview;
 let busy = false;
 let selection;
@@ -85,6 +88,9 @@ function renderCatalog() {
             card.append(photo, body);
             grid.append(card);
             cards.set(item.id, { card, label, button, item });
+            if (preview && item.allowMultiple) {
+                quantities.set(item.id, { quantity: 0, ownQuantity: 0 });
+            }
         }
         section.append(grid);
         groups.append(section);
@@ -93,6 +99,17 @@ function renderCatalog() {
 
 function renderStatus() {
     for (const [id, { card, label, button, item }] of cards) {
+        if (item.allowMultiple) {
+            const amount = quantities.get(id);
+            const action = amount?.ownQuantity ? "Change my amount" : "Record amount purchased";
+            label.textContent = amount
+                ? `Amount purchased: ${amount.quantity} ${amount.quantity === 1 ? "unit" : "units"}`
+                : "Amount purchased: unavailable";
+            button.textContent = action;
+            button.setAttribute("aria-label", `${action}: ${item.title}`);
+            button.disabled = !ready || !amount || busy;
+            continue;
+        }
         const claim = claims.get(id);
         const action = claim ? "Undo purchase" : "Mark as purchased";
         card.toggleAttribute("data-purchased", Boolean(claim));
@@ -108,17 +125,26 @@ function renderStatus() {
 
 function confirmChange(item, opener) {
     const claim = claims.get(item.id);
+    const multiple = Boolean(item.allowMultiple);
     selection = { item, opener, undoId: claim?.undoId };
     dialog.returnValue = "";
     document.querySelector("#gift-confirm-title").textContent = item.title;
-    document.querySelector("#gift-confirm-question").textContent = claim
-        ? "Are you sure? Unmarking this item lets someone else choose it."
-        : "Are you sure you want to mark this item as purchased? Confirm once you’ve set aside the money for it or already bought it.";
-    nameField.hidden = Boolean(claim);
+    const question = document.querySelector("#gift-confirm-question");
+    const confirmButton = document.querySelector("#gift-confirm-action");
+    quantityField.hidden = !multiple;
+    quantityInput.disabled = !multiple;
+    nameField.hidden = multiple || Boolean(claim);
     buyerName.value = "";
-    document.querySelector("#gift-confirm-action").textContent = claim
-        ? "Make available again"
-        : "Yes, mark as purchased";
+    if (multiple) {
+        quantityInput.value = quantities.get(item.id).ownQuantity || 1;
+        question.textContent = "Enter the total number you’ve bought or set aside money for.";
+        confirmButton.textContent = "Save amount";
+    } else {
+        question.textContent = claim
+            ? "Are you sure? Unmarking this item lets someone else choose it."
+            : "Are you sure you want to mark this item as purchased? Confirm once you’ve set aside the money for it or already bought it.";
+        confirmButton.textContent = claim ? "Make available again" : "Yes, mark as purchased";
+    }
     dialog.showModal();
 }
 
@@ -131,6 +157,7 @@ async function getClaims() {
     if (!response.ok) throw new Error("Status unavailable");
     const data = await response.json();
     claims = new Map(data.claims.map((claim) => [claim.itemId, claim]));
+    quantities = new Map((data.quantities || []).map((amount) => [amount.itemId, amount]));
     ready = true;
 }
 
@@ -155,9 +182,12 @@ async function submitChange({ item, opener, undoId }) {
     busy = true;
     renderStatus();
     try {
+        const quantity = quantityInput.valueAsNumber;
         const enteredName = buyerName.value.trim();
         if (preview) {
-            if (undoId) {
+            if (item.allowMultiple) {
+                quantities.set(item.id, { quantity, ownQuantity: quantity });
+            } else if (undoId) {
                 claims.delete(item.id);
             } else {
                 claims.set(item.id, { buyerName: enteredName, undoId: "preview" });
@@ -175,7 +205,9 @@ async function submitChange({ item, opener, undoId }) {
             const response = await fetch(api, {
                 method: "POST",
                 headers: { "Content-Type": "application/json", "X-Christmas-Key": browserKey },
-                body: JSON.stringify({ itemId: item.id, buyerName: enteredName, undoId }),
+                body: JSON.stringify(item.allowMultiple
+                    ? { itemId: item.id, quantity }
+                    : { itemId: item.id, buyerName: enteredName, undoId }),
                 signal: AbortSignal.timeout(10000)
             });
             if (response.status === 409) {
@@ -184,14 +216,20 @@ async function submitChange({ item, opener, undoId }) {
                 return;
             }
             if (!response.ok) throw new Error("Unable to confirm change");
-            const { claim } = await response.json();
-            if (claim) {
-                claims.set(item.id, claim);
+            const saved = await response.json();
+            if (item.allowMultiple) {
+                quantities.set(item.id, saved.quantity);
+            } else if (saved.claim) {
+                claims.set(item.id, saved.claim);
             } else {
                 claims.delete(item.id);
             }
         }
-        status.textContent = undoId ? `${item.title} is available again.` : `${item.title} is marked as purchased.`;
+        if (item.allowMultiple) {
+            status.textContent = `Your amount for ${item.title} was saved.`;
+        } else {
+            status.textContent = undoId ? `${item.title} is available again.` : `${item.title} is marked as purchased.`;
+        }
     } catch {
         ready = false;
         status.textContent = "Couldn’t confirm the change. Refresh purchase status before trying again.";
