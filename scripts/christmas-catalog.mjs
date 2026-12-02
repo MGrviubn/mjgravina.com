@@ -86,7 +86,7 @@ export const giftGroups = [
             {
                 "id": "uv-cure-light",
                 "title": "UV Resin Cure Light",
-                "note": "LitArtifactz tool for hollow prints. Shown with both 1 mm and 2 mm fiber optics, no adapter and no case.",
+                "note": "LitArtifactz tool for hollow prints. On Etsy, select No Adapter for Power Adapter, Both 1mm and 2mm for Fiber Optics, and No Case for Case.",
                 "image": "uv-cure-light.webp",
                 "url": "https://www.etsy.com/listing/1463571485/uv-resin-cure-light-hollow-3d-print",
                 "linkLabel": "View on Etsy",
@@ -337,7 +337,7 @@ export const giftGroups = [
                 "note": "Kindle edition.",
                 "image": "armageddon.webp",
                 "query": "War for Armageddon The Omnibus Kindle",
-                "priceCents": 999
+                "priceCents": 2199
             }
         ]
     }
