@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Christmas List Preview | Matthew Gravina</title>
+    <link rel="icon" href="favicon.ico">
+    <link rel="stylesheet" href="styles/style.css">
+    <link rel="stylesheet" href="styles/theme.css">
+    <link rel="stylesheet" href="styles/christmas.css">
+    <script src="scripts/theme.js"></script>
+    <script type="module" src="scripts/christmas.mjs"></script>
+</head>
+<body class="christmas-page" data-christmas-preview>
+        <div class="theme-selector" hidden>
+            <label for="site-theme">Theme</label>
+            <select id="site-theme">
+                <option value="default">Default</option>
+                <option value="light">Light</option>
+                <option value="dark">True Dark</option>
+            </select>
+        </div>
+    <main class="gift-main">
+        <aside class="preview-notice">
+            <strong>Design preview.</strong> Purchase buttons use sample data. Reload to reset the preview.
+        </aside>
+        <header class="gift-hero">
+            <a class="gift-home-link" href="/">Matthew Gravina · Home</a>
+            <h1>Christmas List</h1>
+            <p>Christmas will be a little different this year. If you’d rather just give me money, that’s completely fine. I’d like to avoid having gifts arrive at my apartment before Christmas, and I can only carry so much back to Idaho. If you’d like to pick a gift from my list, just write its name or print a picture of it and put it in a card or envelope with the money for it. After Christmas, I’ll order that exact item and have it shipped straight to my apartment. That way, we don’t have to ship things twice or worry about getting them here by Christmas.</p>
+            <p>Once you’ve set aside the money for a gift, mark it as purchased here so someone else can pick a different item.</p>
+        </header>
+        <div class="gift-toolbar">
+            <p id="gift-status" role="status">Loading the gift list…</p>
+            <button type="button" class="button" id="gift-refresh" hidden>Refresh purchase status</button>
+        </div>
+        <nav class="gift-nav" id="gift-nav" aria-label="Gift categories"></nav>
+        <p class="gift-price-note">Prices are in USD and may change.</p>
+        <div id="gift-groups"></div>
+        <noscript><p>Enable JavaScript to view the list and check purchase status.</p></noscript>
+    </main>
+    <dialog class="gift-dialog" id="gift-confirm" aria-labelledby="gift-confirm-title" aria-describedby="gift-confirm-question">
+        <form method="dialog">
+            <h2 id="gift-confirm-title"></h2>
+            <p id="gift-confirm-question"></p>
+            <div class="gift-name" id="gift-name-field">
+                <label for="gift-name">Name or nickname (optional)</label>
+                <input id="gift-name" name="name" maxlength="40" autocomplete="off" aria-describedby="gift-name-note">
+                <small id="gift-name-note">Other visitors to this list can see the name you enter.</small>
+            </div>
+            <div class="gift-dialog-actions">
+                <button class="button" value="cancel" autofocus>Cancel</button>
+                <button class="button" id="gift-confirm-action" value="confirm"></button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

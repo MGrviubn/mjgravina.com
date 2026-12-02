@@ -11,8 +11,18 @@
         <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
         <script src="scripts/search-config.js" defer></script>
         <script type="module" src="scripts/site-search.mjs"></script>
+        <link rel="stylesheet" href="styles/theme.css">
+        <script src="scripts/theme.js"></script>
     </head>
     <body>
+        <div class="theme-selector" hidden>
+            <label for="site-theme">Theme</label>
+            <select id="site-theme">
+                <option value="default">Default</option>
+                <option value="light">Light</option>
+                <option value="dark">True Dark</option>
+            </select>
+        </div>
         <header>
             <a href="/">
                 <img src="images/GravinaLogo640x640.png" alt="Matthew Gravina home" width="80">
