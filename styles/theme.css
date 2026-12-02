@@ -1,0 +1,83 @@
+:root[data-theme="light"] {
+    color-scheme: light;
+    --color-background: #fff;
+    --color-primary: #fff;
+    --color-text: #000;
+    --color-secondary: #222;
+    --color-accent: #1d1d1d;
+    --color-muted: #595959;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-background: #000;
+    --color-primary: #000;
+    --color-text: #f3f3f3;
+    --color-secondary: #ddd;
+    --color-accent: #bee0ff;
+    --color-muted: #aaa;
+}
+
+.theme-selector:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .55rem;
+    padding: .65rem 1rem;
+    border-bottom: 1px solid var(--color-muted, #767676);
+    background-color: var(--color-primary, #fff);
+    color: var(--color-text, #111);
+    font: 1rem/1.4 system-ui, sans-serif;
+}
+
+.theme-selector select {
+    min-height: 2rem;
+    padding: .2rem .5rem;
+    border: 1px solid var(--color-muted, #767676);
+    border-radius: .3rem;
+    background: var(--color-background, #fff);
+    color: var(--color-text, #111);
+    font: inherit;
+}
+
+.theme-selector select:focus-visible {
+    outline: 2px solid var(--color-accent, #111);
+    outline-offset: 3px;
+}
+
+:root:is([data-theme="light"], [data-theme="dark"]) body.theme-coursework {
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+:root:is([data-theme="light"], [data-theme="dark"]) .theme-coursework :is(
+    header, nav, footer, .msg, #background, .home-page, .home-title,
+    .temple-card, .hero, .container, .card, .form-container, #formContainer,
+    #feedback, .content5, .content6, .colored, .content-box, th, .scripture-books
+) {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+}
+
+:root:is([data-theme="light"], [data-theme="dark"]) .theme-coursework :is(
+    h1, h2, h3, h4, p, a, label, li, legend, input, select, textarea
+) {
+    color: var(--color-text);
+}
+
+:root:is([data-theme="light"], [data-theme="dark"]) .theme-coursework #content {
+    background-color: var(--color-background);
+    border-color: var(--color-muted);
+}
+
+:root:is([data-theme="light"], [data-theme="dark"]) .theme-coursework :is(
+    .header-image h1, .feed-header h1, .feed-header h2
+) {
+    color: #fff;
+}
+
+:root:is([data-theme="light"], [data-theme="dark"]) .theme-coursework a,
+:root:is([data-theme="light"], [data-theme="dark"]) body:not(.theme-coursework) main a:not(.button) {
+    text-decoration: underline;
+}

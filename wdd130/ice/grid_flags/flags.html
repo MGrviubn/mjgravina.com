@@ -255,9 +255,19 @@
             z-index: 1;
         }
     </style>
+    <link rel="stylesheet" href="../../../styles/theme.css">
+    <script src="../../../scripts/theme.js"></script>
 </head>
 
-<body>
+<body class="theme-coursework">
+    <div class="theme-selector" hidden>
+        <label for="site-theme">Theme</label>
+        <select id="site-theme">
+            <option value="default">Default</option>
+            <option value="light">Light</option>
+            <option value="dark">True Dark</option>
+        </select>
+    </div>
     <header>
         <h1>Using CSS Grid to make Country Flags</h1>
     </header>
