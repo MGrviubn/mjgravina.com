@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clay House · Idaho Falls Expansion Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF8F5; --ink:#16202A; --muted:#5E6873; --faint:#8E979F;
+  --line:rgba(22,32,42,.10); --line2:rgba(22,32,42,.06);
+  --green:#1F6F54; --green-soft:rgba(31,111,84,.10); --green-mid:rgba(31,111,84,.22);
+  --amber:#C87D28; --amber-soft:rgba(200,125,40,.12);
+  --card:#FFFFFF;
+  --ease:cubic-bezier(.22,.61,.36,1);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --s:1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  font-feature-settings:"ss01","cv11";
+}
+.num,.tab{font-variant-numeric:tabular-nums}
+
+/* ---------- Stage: fixed 16:9 canvas scaled to fit any screen ---------- */
+#stage{
+  position:absolute;left:50%;top:50%;width:1600px;height:900px;
+  transform:translate(-50%,-50%) scale(var(--s));transform-origin:center center;
+  overflow:hidden;
+}
+.slide{
+  position:absolute;inset:0;padding:78px 104px 118px;
+  display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateX(56px);
+  transition:opacity .42s var(--ease),transform .42s var(--ease),visibility 0s linear .42s;
+}
+.slide.before{transform:translateX(-56px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .42s var(--ease),transform .42s var(--ease),visibility 0s}
+
+/* reveal system */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease-out),transform .8s var(--ease-out);transition-delay:calc(var(--i,0)*95ms + 140ms)}
+.slide.active .rv{opacity:1;transform:none}
+.slide:not(.active) .rv{transition:opacity 0s .45s,transform 0s .45s}
+.rv.scale{transform:scale(.96) translateY(10px)}
+
+/* ---------- Type ---------- */
+.eyebrow{font-size:15px;letter-spacing:.17em;text-transform:uppercase;font-weight:650;color:var(--green)}
+.eyebrow .who{color:var(--faint);font-weight:550;letter-spacing:.12em}
+h2.head{font-size:54px;line-height:1.07;letter-spacing:-.032em;font-weight:720;margin-top:14px;max-width:1340px}
+h2.head .soft{color:var(--faint)}
+.sub{font-size:23px;line-height:1.42;color:var(--muted);margin-top:14px;max-width:1150px;font-weight:450}
+.takeaway{
+  margin-top:auto;display:flex;align-items:center;gap:16px;
+  font-size:21px;line-height:1.35;font-weight:560;color:var(--ink);
+  padding:18px 24px;border-radius:16px;background:var(--green-soft);
+}
+.takeaway .arrow{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:16px}
+.takeaway.amber{background:var(--amber-soft)}
+.takeaway.amber .arrow{background:var(--amber)}
+.foot-src{position:absolute;left:104px;right:104px;bottom:76px;font-size:13.5px;color:var(--faint);line-height:1.35}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 1px 2px rgba(22,32,42,.04),0 18px 40px -26px rgba(22,32,42,.28)}
+.tag{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;letter-spacing:.08em;text-transform:uppercase;
+  padding:6px 11px;border-radius:999px;background:var(--line2);color:var(--muted)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.ink{background:var(--ink);color:#fff}
+.green{color:var(--green)} .amber{color:var(--amber)} .muted{color:var(--muted)}
+
+/* ---------- Chrome: progress, dots, counter ---------- */
+#progress{position:absolute;left:0;top:0;height:3px;background:var(--green);width:0;transition:width .45s var(--ease);z-index:20}
+#chrome{position:absolute;left:104px;right:104px;bottom:30px;height:28px;display:flex;align-items:center;justify-content:space-between;z-index:20}
+#who{font-size:14px;color:var(--faint);font-weight:550;letter-spacing:.02em;min-width:330px;transition:opacity .3s}
+#who b{color:var(--muted);font-weight:650}
+#dots{display:flex;gap:10px;align-items:center}
+#dots button{width:8px;height:8px;border-radius:99px;border:0;background:rgba(22,32,42,.18);cursor:pointer;transition:width .35s var(--ease),background .35s}
+#dots button.on{width:26px;background:var(--ink)}
+#dots button:hover{background:rgba(22,32,42,.45)}
+#counter{font-size:14px;font-weight:650;color:var(--muted);letter-spacing:.08em;min-width:330px;text-align:right}
+#counter span{color:var(--faint);font-weight:500}
+#hint{position:absolute;right:104px;top:34px;font-size:13.5px;color:var(--faint);z-index:20;transition:opacity .6s}
+#hint kbd{font-family:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;background:#fff;color:var(--muted)}
+
+/* ---------- Notes panel (press N) ---------- */
+#notes{position:absolute;left:24px;right:24px;bottom:24px;z-index:40;background:rgba(22,32,42,.96);color:#EEF0F2;border-radius:20px;padding:22px 30px;
+  display:grid;grid-template-columns:260px 1fr 250px;gap:30px;transform:translateY(120%);transition:transform .45s var(--ease);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+#notes.open{transform:none}
+#notes .n-who{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#9FB8AE;font-weight:650}
+#notes .n-name{font-size:28px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+#notes .n-sec{font-size:15px;color:#A9B1B8;margin-top:4px}
+#notes ul{list-style:none;display:grid;gap:8px}
+#notes li{font-size:17.5px;line-height:1.38;padding-left:20px;position:relative}
+#notes li:before{content:"";position:absolute;left:0;top:10px;width:7px;height:7px;border-radius:2px;background:#5FBF95}
+#notes .n-time{text-align:right}
+#notes .n-clock{font-size:40px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#notes .n-pace{font-size:14.5px;color:#A9B1B8;margin-top:4px;line-height:1.4}
+#notes .n-pace b.ok{color:#6FD3A6} #notes .n-pace b.over{color:#F0AE62}
+#notes .n-keys{font-size:12.5px;color:#7F8992;margin-top:10px}
+
+/* =================== SLIDE 1 — Title =================== */
+.s-title{justify-content:center;padding-top:60px}
+.s-title h1{font-size:176px;line-height:.92;letter-spacing:-.055em;font-weight:780;margin-top:26px}
+.s-title h1 .dot{color:var(--green)}
+.s-title .lede{font-size:30px;line-height:1.35;color:var(--muted);max-width:820px;margin-top:30px;font-weight:450;letter-spacing:-.01em}
+.s-title .answer{margin-top:46px;display:inline-flex;align-items:center;gap:18px;font-size:27px;font-weight:620;letter-spacing:-.01em}
+.s-title .answer .tag{font-size:13px}
+.s-title .team{position:absolute;left:104px;bottom:78px;font-size:16px;color:var(--faint);letter-spacing:.04em}
+.s-title .team b{color:var(--muted);font-weight:600}
+.wheel{position:absolute;right:-140px;top:50%;width:820px;height:820px;transform:translateY(-50%);pointer-events:none}
+.wheel .spin{transform-origin:410px 410px;animation:spin 90s linear infinite}
+.wheel circle.ring{fill:none;stroke:var(--ink);stroke-opacity:.075;stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 2.2s var(--ease-out)}
+.slide.active .wheel circle.ring{stroke-dashoffset:0}
+.wheel circle.arc{fill:none;stroke:var(--green);stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity 1.2s ease 1.2s}
+.slide.active .wheel circle.arc{opacity:.9}
+.wheel circle.arc2{stroke:var(--amber);stroke-width:2.2}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* =================== KPIs =================== */
+.kpis{display:grid;gap:22px}
+.kpi{padding:28px 30px 26px}
+.kpi .v{font-size:62px;font-weight:740;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:18px;color:var(--muted);margin-top:12px;line-height:1.38}
+.kpi .l b{color:var(--ink);font-weight:620}
+
+/* demographics */
+.demo-grid{grid-template-columns:repeat(4,1fr);margin-top:46px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.strip > div{padding:22px 26px;display:flex;gap:20px;align-items:center}
+.strip .v{font-size:40px;font-weight:740;letter-spacing:-.035em;color:var(--green);font-variant-numeric:tabular-nums;flex:none}
+.strip .l{font-size:17px;line-height:1.38;color:var(--muted)}
+
+/* competition */
+.comp{display:grid;grid-template-columns:620px 1fr;gap:44px;margin-top:34px;flex:1;min-height:0}
+.comp-list{display:grid;gap:14px;align-content:start}
+.comp-item{padding:18px 22px;display:grid;grid-template-columns:1fr;gap:6px}
+.comp-item .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.comp-item h4{font-size:21px;font-weight:680;letter-spacing:-.015em}
+.comp-item p{font-size:16.5px;line-height:1.42;color:var(--muted)}
+.comp-item.gap{background:var(--green);border-color:transparent;color:#fff}
+.comp-item.gap h4{color:#fff}.comp-item.gap p{color:rgba(255,255,255,.86)}
+.map{padding:24px 26px 18px;position:relative}
+.map h5{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:650}
+.map svg{display:block;margin-top:8px}
+.map .pt{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .5s var(--ease-out),transform .7s var(--ease-out)}
+.slide.active .map .pt{opacity:1;transform:none}
+.map .zone{opacity:0;transition:opacity .9s ease}
+.slide.active .map .zone{opacity:1}
+.slide:not(.active) .map .pt,.slide:not(.active) .map .zone{transition:none}
+
+/* pricing */
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+.pgroup{padding:24px 28px 22px}
+.pgroup h4{font-size:20px;font-weight:680;letter-spacing:-.015em;display:flex;justify-content:space-between;align-items:baseline}
+.pgroup h4 span{font-size:15px;color:var(--faint);font-weight:500}
+.prow{display:grid;grid-template-columns:210px 1fr 78px;align-items:center;gap:14px;margin-top:13px}
+.prow .nm{font-size:16px;color:var(--muted);line-height:1.25}
+.prow .nm b{color:var(--ink);font-weight:650}
+.prow .track{height:26px;border-radius:7px;background:var(--line2);overflow:hidden}
+.prow .fill{height:100%;border-radius:7px;background:#AEB7BF;transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease-out);transition-delay:calc(var(--i,0)*90ms + 350ms)}
+.prow.us .fill{background:var(--green)}
+.slide.active .prow .fill{transform:scaleX(var(--w))}
+.slide:not(.active) .prow .fill{transition:none}
+.prow .pv{font-size:19px;font-weight:680;text-align:right;font-variant-numeric:tabular-nums}
+.prow.us .pv{color:var(--green)}
+
+/* location */
+.loc{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:32px}
+.opt{padding:26px 28px 24px;display:flex;flex-direction:column;gap:14px;position:relative}
+.opt.rec{border:2px solid var(--green);box-shadow:0 1px 2px rgba(22,32,42,.04),0 24px 46px -26px rgba(31,111,84,.45)}
+.opt h3{font-size:34px;font-weight:740;letter-spacing:-.03em;display:flex;justify-content:space-between;align-items:center}
+.opt .rows{display:grid;gap:0}
+.opt .r{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-top:1px solid var(--line2)}
+.opt .r .k{font-size:16px;color:var(--muted)}
+.opt .r .x{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.opt .pc{font-size:16px;line-height:1.45;color:var(--muted)}
+.opt .pc div{padding-left:22px;position:relative;margin-top:4px}
+.opt .pc div:before{position:absolute;left:0;top:0;font-weight:700}
+.opt .pc .p:before{content:"+";color:var(--green)}
+.opt .pc .m:before{content:"–";color:var(--amber)}
+
+/* edge */
+.edge{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:38px}
+.adv{padding:28px 26px;display:flex;flex-direction:column;gap:14px}
+.adv .ic{width:46px;height:46px;border-radius:14px;background:var(--green-soft);display:grid;place-items:center;color:var(--green)}
+.adv .big{font-size:56px;font-weight:760;letter-spacing:-.045em;color:var(--green);line-height:1;font-variant-numeric:tabular-nums}
+.adv h4{font-size:22px;font-weight:690;letter-spacing:-.02em;line-height:1.2}
+.adv p{font-size:16.5px;line-height:1.45;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.chips .lbl{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:650;margin-right:8px}
+.chip{font-size:17px;font-weight:560;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+
+/* lean vs full */
+.lvf{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:32px}
+.plan{padding:26px 32px 22px}
+.plan.rec{border:2px solid var(--green)}
+.plan .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.plan h3{font-size:30px;font-weight:740;letter-spacing:-.03em}
+.mrow{display:grid;grid-template-columns:190px 1fr 110px;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line2)}
+.mrow .k{font-size:16.5px;color:var(--muted)}
+.mrow .track{height:12px;border-radius:99px;background:var(--line2);overflow:hidden}
+.mrow .fill{height:100%;border-radius:99px;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease-out);transition-delay:calc(var(--i,0)*80ms + 400ms)}
+.plan.rec .mrow .fill{background:var(--green)}
+.slide.active .mrow .fill{transform:scaleX(var(--w))}
+.slide:not(.active) .mrow .fill{transition:none}
+.mrow .x{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+
+/* startup */
+.su-top{display:flex;align-items:flex-end;justify-content:space-between;margin-top:30px}
+.bigfig{font-size:96px;font-weight:780;letter-spacing:-.055em;line-height:.95;font-variant-numeric:tabular-nums}
+.bigfig small{font-size:22px;letter-spacing:0;font-weight:500;color:var(--muted);margin-left:10px}
+.stack{display:flex;height:74px;border-radius:16px;overflow:hidden;margin-top:26px;gap:3px;background:var(--bg)}
+.stack .seg{height:100%;transform:scaleX(0);transform-origin:left;transition:transform .9s var(--ease-out);transition-delay:calc(var(--i,0)*150ms + 300ms);display:flex;align-items:center;padding-left:16px;color:#fff;font-size:17px;font-weight:650;white-space:nowrap;overflow:hidden}
+.slide.active .stack .seg{transform:none}
+.slide:not(.active) .stack .seg{transition:none}
+.legend5{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;margin-top:18px}
+.legend5 div{font-size:16px;color:var(--muted);line-height:1.35;padding-left:18px;position:relative}
+.legend5 div i{position:absolute;left:0;top:5px;width:10px;height:10px;border-radius:3px}
+.legend5 b{display:block;font-size:24px;color:var(--ink);font-weight:720;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.su-cards{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:28px}
+.su-cards .card{padding:22px 26px;display:flex;gap:22px;align-items:center}
+.split{flex:none;width:150px;height:14px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.split i{display:block;height:100%}
+.su-cards h4{font-size:20px;font-weight:680;letter-spacing:-.015em}
+.su-cards p{font-size:16.5px;color:var(--muted);line-height:1.42;margin-top:4px}
+
+/* ops donut */
+.ops{display:grid;grid-template-columns:440px 1fr;gap:64px;margin-top:30px;align-items:center}
+.donut{position:relative;width:420px;height:420px}
+.donut svg{transform:rotate(-90deg)}
+.donut circle.seg{fill:none;stroke-width:58;transition:stroke-dashoffset 1s var(--ease-out);transition-delay:calc(var(--i,0)*160ms + 300ms)}
+.slide:not(.active) .donut circle.seg{transition:none}
+.donut .c{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.donut .c .v{font-size:56px;font-weight:780;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.donut .c .l{font-size:16px;color:var(--muted);margin-top:2px}
+.oplist{display:grid;gap:0}
+.oprow{display:grid;grid-template-columns:18px 1fr 120px 70px;gap:16px;align-items:center;padding:15px 0;border-top:1px solid var(--line)}
+.oprow i{width:14px;height:14px;border-radius:4px}
+.oprow .k{font-size:20px;font-weight:560}
+.oprow .k small{display:block;font-size:15px;color:var(--faint);font-weight:450;margin-top:2px}
+.oprow .x{font-size:22px;font-weight:720;text-align:right;font-variant-numeric:tabular-nums}
+.oprow .p{font-size:16px;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
+.opplus{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.opplus .card{padding:18px 22px;font-size:16.5px;color:var(--muted);line-height:1.42}
+.opplus .card b{display:block;font-size:24px;color:var(--ink);letter-spacing:-.02em;margin-bottom:2px;font-variant-numeric:tabular-nums}
+
+/* break-even */
+.be{display:grid;grid-template-columns:900px 1fr;gap:36px;margin-top:28px;flex:1;min-height:0}
+.chartcard{padding:20px 22px 12px;position:relative}
+.chartcard svg text{font-size:14px;fill:var(--faint);font-family:inherit}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s var(--ease-out)}
+.slide.active .draw{stroke-dashoffset:0}
+.slide:not(.active) .draw{transition:none}
+.fadein{opacity:0;transition:opacity .8s ease}
+.slide.active .fadein{opacity:1}
+.slide:not(.active) .fadein{transition:none}
+.pop{opacity:0;transform:scale(.3);transform-box:fill-box;transform-origin:center;transition:opacity .4s ease,transform .6s var(--ease-out)}
+.slide.active .pop{opacity:1;transform:none}
+.slide:not(.active) .pop{transition:none}
+.be-k{display:grid;gap:16px;align-content:start}
+.be-k .kpi{padding:22px 26px}
+.be-k .kpi .v{font-size:50px}
+.be-k .kpi.hl{border:2px solid var(--green)}
+.units{padding:18px 24px;font-size:16.5px;line-height:1.5;color:var(--muted)}
+.units b{color:var(--ink);font-weight:680}
+
+/* scenarios */
+.sc-controls{display:flex;align-items:center;gap:28px;margin-top:24px}
+.seg-ctl{position:relative;display:inline-flex;background:#EEEAE4;border-radius:14px;padding:5px}
+.seg-ctl button{position:relative;z-index:1;border:0;background:transparent;font:inherit;font-size:17px;font-weight:620;color:var(--muted);padding:11px 26px;border-radius:10px;cursor:pointer;transition:color .3s}
+.seg-ctl button.on{color:var(--ink)}
+.seg-ctl .ind{position:absolute;top:5px;bottom:5px;left:5px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px -8px rgba(0,0,0,.25);transition:transform .38s var(--ease),width .38s var(--ease)}
+.switch{display:inline-flex;align-items:center;gap:14px;cursor:pointer;user-select:none;font-size:17px;font-weight:560;color:var(--muted);border:0;background:none;font-family:inherit}
+.switch .sw{width:52px;height:30px;border-radius:99px;background:#D9D4CC;position:relative;transition:background .3s}
+.switch .sw:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .3s var(--ease)}
+.switch.on .sw{background:var(--green)}
+.switch.on .sw:after{transform:translateX(22px)}
+.switch.on{color:var(--ink)}
+.switch:focus,.seg-ctl button:focus,#dots button:focus{outline:none}
+.switch:focus-visible,.seg-ctl button:focus-visible{outline:2px solid var(--green);outline-offset:4px;border-radius:10px}
+.sc-desc{font-size:15.5px;color:var(--faint);margin-left:auto;text-align:right;max-width:360px;line-height:1.35}
+.sc{display:grid;grid-template-columns:400px 1fr;gap:28px;margin-top:20px;flex:1;min-height:0}
+.sc-k{display:grid;grid-template-rows:repeat(4,1fr);gap:14px}
+.sc-k .kpi{padding:16px 24px;display:flex;flex-direction:column;justify-content:center;transition:border-color .4s,background .4s}
+.sc-k .kpi .v{font-size:42px;transition:color .4s}
+.sc-k .kpi .l{font-size:15.5px;margin-top:6px}
+.sc-k .kpi.bad{border-color:rgba(200,125,40,.55);background:#FFFBF6}
+.sc-k .kpi.bad .v{color:var(--amber)}
+.sc-k .kpi.good .v{color:var(--green)}
+
+/* phases */
+.verdict{display:inline-flex;align-items:center;gap:14px;margin-top:18px;font-size:20px;font-weight:600;color:var(--muted)}
+.verdict .go{font-size:15px;letter-spacing:.14em;font-weight:750;background:var(--green);color:#fff;padding:8px 16px;border-radius:999px}
+.phases{position:relative;display:grid;grid-template-columns:1fr 88px 1fr 88px 1fr;margin-top:34px;align-items:stretch}
+.phase{padding:24px 26px 22px;display:flex;flex-direction:column;gap:10px}
+.phase .when{font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-weight:650}
+.phase h3{font-size:36px;font-weight:760;letter-spacing:-.035em}
+.phase .step{font-size:16.5px;line-height:1.42;color:var(--muted);padding-left:20px;position:relative}
+.phase .step:before{content:"";position:absolute;left:2px;top:9px;width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.5}
+.phase .num{width:38px;height:38px;border-radius:12px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:750;font-size:17px}
+.phase.scale .num{background:var(--green)}
+.gate{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.gate .line{position:absolute;left:0;right:0;top:50%;height:2px;background:var(--line);}
+.gate .line:after{content:"";position:absolute;inset:0;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease-out);transition-delay:var(--d,.6s)}
+.slide.active .gate .line:after{transform:none}
+.slide:not(.active) .gate .line:after{transition:none}
+.gate .dia{position:relative;width:46px;height:46px;transform:rotate(45deg) scale(.2);opacity:0;background:#fff;border:2px solid var(--green);border-radius:9px;transition:transform .6s var(--ease-out),opacity .4s;transition-delay:var(--d2,.9s);display:grid;place-items:center}
+.slide.active .gate .dia{transform:rotate(45deg) scale(1);opacity:1}
+.slide:not(.active) .gate .dia{transition:none}
+.gate .dia span{transform:rotate(-45deg);font-weight:800;font-size:15px;color:var(--green)}
+.gates{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:22px}
+.gatecard{padding:18px 22px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:start}
+.gatecard .g{grid-row:span 3;width:34px;height:34px;transform:rotate(45deg);border:2px solid var(--green);border-radius:8px;display:grid;place-items:center;margin:6px 4px 0}
+.gatecard .g span{transform:rotate(-45deg);font-weight:800;color:var(--green);font-size:14px}
+.gatecard h5{font-size:14px;letter-spacing:.13em;text-transform:uppercase;color:var(--faint);font-weight:650}
+.gatecard .y{font-size:16.5px;line-height:1.4}
+.gatecard .y b{color:var(--green)}
+.gatecard .n{font-size:16px;line-height:1.4;color:var(--muted)}
+.gatecard .n b{color:var(--amber)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}
+.stp{padding:24px 26px;display:flex;flex-direction:column;gap:10px;position:relative}
+.stp .wk{font-size:14px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);font-weight:700}
+.stp h4{font-size:23px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.stp p{font-size:16.5px;line-height:1.45;color:var(--muted)}
+.stp .ck{position:absolute;right:22px;top:22px;width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.stp .ck svg path{stroke:var(--green);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .5s var(--ease-out);transition-delay:calc(var(--i,0)*95ms + 700ms)}
+.slide.active .stp .ck svg path{stroke-dashoffset:0}
+.slide:not(.active) .stp .ck svg path{transition:none}
+
+/* close */
+.s-close{justify-content:flex-start;align-items:center;text-align:center;padding-top:124px}
+#wheelfx{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:0}
+.s-close > :not(canvas){position:relative;z-index:1}
+.s-close .thanks{font-size:150px;font-weight:780;letter-spacing:-.055em;line-height:1;margin-top:18px}
+.s-close .thanks .ch{display:inline-block;opacity:0;transform:translateY(.28em);filter:blur(12px);transition:opacity .8s ease,transform 1.1s var(--ease-out),filter .9s ease;transition-delay:calc(var(--j)*50ms)}
+.s-close .thanks.show .ch{opacity:1;transform:none;filter:blur(0)}
+.wheel.center{right:auto;left:50%;transform:translate(-50%,-50%);opacity:.8}
+.s-close .go-big{font-size:300px;font-weight:800;letter-spacing:-.07em;line-height:.85;color:var(--green)}
+.s-close .go-sub{font-size:40px;font-weight:650;letter-spacing:-.025em;margin-top:28px}
+.s-close .go-sub span{color:var(--faint)}
+.close-k{display:grid;grid-template-columns:repeat(3,300px);gap:22px;margin-top:56px}
+.close-k .kpi{padding:22px 24px;text-align:left}
+.close-k .kpi .v{font-size:40px}
+.close-k .kpi .l{font-size:16px}
+.s-close .q{margin-top:20px;font-size:18px;color:var(--faint);letter-spacing:.04em;opacity:0;transform:translateY(10px);transition:opacity .8s ease .55s,transform .9s var(--ease-out) .55s}
+.s-close .q.show{opacity:1;transform:none}
+
+#fx{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion: reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important;transition-delay:0s!important}
+}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="progress"></div>
+  <div id="hint">Press <kbd>→</kbd> to advance · <kbd>N</kbd> speaker notes · <kbd>F</kbd> full screen</div>
+
+  <!-- ============ 01 TITLE ============ -->
+  <section class="slide s-title" data-who="Carter" data-sec="Opening">
+    <svg class="wheel" viewBox="0 0 820 820" aria-hidden="true">
+      <g class="spin">
+        <circle class="ring" cx="410" cy="410" r="400" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="352" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="304" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="256" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="208" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="160" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="112" pathLength="1"/>
+        <circle class="ring" cx="410" cy="410" r="64" pathLength="1"/>
+        <circle class="arc" cx="410" cy="410" r="304" pathLength="100" stroke-dasharray="14 86"/>
+        <circle class="arc arc2" cx="410" cy="410" r="208" pathLength="100" stroke-dasharray="6 94" stroke-dashoffset="-48"/>
+      </g>
+    </svg>
+    <div class="eyebrow rv" style="--i:0">Expansion analysis · Prepared for Artistic Industries</div>
+    <h1 class="rv" style="--i:1">Clay House<span class="dot">.</span></h1>
+    <p class="lede rv" style="--i:2">Should the Utah Center for the Ceramic Arts model open a second studio in Idaho Falls?</p>
+    <div class="team rv" style="--i:6"><b>Carter</b> · <b>Samantha</b> · <b>Matthew</b> · <b>Jeriah</b></div>
+  </section>
+
+  <!-- ============ 02 DEMOGRAPHICS ============ -->
+  <section class="slide" data-who="Carter" data-sec="Local demographics">
+    <div class="eyebrow rv" style="--i:0">The market · Idaho Falls</div>
+    <h2 class="head rv" style="--i:1">A young, family-heavy city <span class="soft">that keeps growing.</span></h2>
+    <div class="kpis demo-grid">
+      <div class="card kpi rv" style="--i:2"><div class="v num" data-to="70000" data-suffix="+">0</div><div class="l">residents in Idaho Falls <b>(2025)</b></div></div>
+      <div class="card kpi rv" style="--i:3"><div class="v num" data-to="33.7" data-dec="1">0</div><div class="l">median age — <b>younger</b> than the U.S. overall</div></div>
+      <div class="card kpi rv" style="--i:4"><div class="v num" data-to="73110" data-prefix="$">0</div><div class="l">median household income</div></div>
+      <div class="card kpi rv" style="--i:5"><div class="v num green" data-to="28.1" data-dec="1" data-suffix="%">0</div><div class="l">of residents are <b>under 18</b> — the kids' class market</div></div>
+    </div>
+    <div class="strip">
+      <div class="card rv" style="--i:6"><div class="v num" data-to="1.4" data-dec="1" data-prefix="+" data-suffix="%">0</div><div class="l">metro population growth in 2025, matching Idaho's statewide rate</div></div>
+      <div class="card rv" style="--i:7"><div class="v">#1</div><div class="l">Idaho's rank among U.S. states for population growth, 2015–2025 (+22%)</div></div>
+      <div class="card rv" style="--i:8"><div class="v num" data-to="129523" data-prefix="~">0</div><div class="l">people in the greater Bonneville County–Idaho Falls area</div></div>
+    </div>
+    <div class="takeaway rv" style="--i:9;margin-bottom:34px"><span class="arrow">→</span>Kids' classes, family parties and date nights bring people in. Young adults who keep coming back become members.</div>
+    <div class="foot-src">Sources: U.S. Census Bureau QuickFacts; Data USA (2024 ACS); Idaho Dept. of Labor 2025 population release; USAFacts.</div>
+  </section>
+
+  <!-- ============ 03 COMPETITION ============ -->
+  <section class="slide" data-who="Samantha" data-sec="Competition">
+    <div class="eyebrow rv" style="--i:0">Competition · Direct &amp; indirect</div>
+    <h2 class="head rv" style="--i:1">No one in town offers the full pottery ladder.</h2>
+    <div class="comp">
+      <div class="comp-list">
+        <div class="card comp-item rv" style="--i:2"><div class="top"><h4>Art Museum of Eastern Idaho</h4><span class="tag">Direct</span></div><p>Just three 3-hour clay classes a month. 8 seats, $45 for non-members, and 2–4 weeks per firing stage.</p></div>
+        <div class="card comp-item rv" style="--i:3"><div class="top"><h4>Possibly Picasso</h4><span class="tag">Indirect</span></div><p>Paint-your-own pottery on W Broadway since 2014. Overlaps our paint-a-pot and party business.</p></div>
+        <div class="card comp-item rv" style="--i:4"><div class="top"><h4>Teton Arts Studio · Driggs</h4><span class="tag">Indirect</span></div><p>Multi-week wheel courses with open-studio access, but about 70 miles away.</p></div>
+        <div class="card comp-item gap rv" style="--i:5"><div class="top"><h4>The open lane</h4><span class="tag" style="background:rgba(255,255,255,.18);color:#fff">Clay House</span></div><p>A six-day studio in town with try-it classes, 6-week courses, memberships and kiln access, all under one roof.</p></div>
+      </div>
+      <div class="card map rv scale" style="--i:3">
+        <h5>Where each option sits</h5>
+        <svg width="640" height="452" viewBox="0 0 640 452">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8E979F"/></marker></defs>
+          <line x1="60" y1="402" x2="618" y2="402" stroke="#8E979F" stroke-width="1.5" marker-end="url(#ah)"/>
+          <line x1="60" y1="402" x2="60" y2="20" stroke="#8E979F" stroke-width="1.5" marker-end="url(#ah)"/>
+          <line x1="339" y1="30" x2="339" y2="398" stroke="rgba(22,32,42,.08)" stroke-dasharray="4 6"/>
+          <line x1="64" y1="212" x2="612" y2="212" stroke="rgba(22,32,42,.08)" stroke-dasharray="4 6"/>
+          <text x="618" y="432" text-anchor="end" style="font-size:14px;fill:#8E979F">Skill-building →</text>
+          <text x="64" y="432" style="font-size:14px;fill:#8E979F">Casual, one-time fun</text>
+          <text x="38" y="402" transform="rotate(-90 38 402)" style="font-size:14px;fill:#8E979F">Occasional visit</text>
+          <text x="38" y="22" transform="rotate(-90 38 22)" text-anchor="end" style="font-size:14px;fill:#8E979F">Ongoing membership →</text>
+          <g class="zone" style="transition-delay:.9s">
+            <rect x="92" y="40" width="512" height="128" rx="64" fill="rgba(31,111,84,.10)" stroke="#1F6F54" stroke-width="2" stroke-dasharray="6 6"/>
+            <text x="348" y="94" text-anchor="middle" style="font-size:21px;font-weight:750;fill:#1F6F54">Clay House</text>
+            <text x="348" y="122" text-anchor="middle" style="font-size:15px;fill:#1F6F54">paint-a-pot → try-it class → 6-week course → membership</text>
+          </g>
+          <g class="pt" style="transition-delay:.45s"><circle cx="150" cy="340" r="15" fill="#16202A"/><text x="174" y="346" style="font-size:16px;fill:#16202A;font-weight:600">Possibly Picasso</text></g>
+          <g class="pt" style="transition-delay:.6s"><circle cx="372" cy="298" r="15" fill="#16202A"/><text x="396" y="304" style="font-size:16px;fill:#16202A;font-weight:600">Art Museum</text></g>
+          <g class="pt" style="transition-delay:.75s"><circle cx="540" cy="250" r="15" fill="#fff" stroke="#16202A" stroke-width="2" stroke-dasharray="3 3"/><text x="540" y="223" text-anchor="middle" style="font-size:15px;fill:#5E6873">Teton Arts · 70 mi away</text></g>
+        </svg>
+      </div>
+    </div>
+    <div class="foot-src">Sources: theartmuseum.org; OnlyInYourState / Wanderlog (Possibly Picasso); Teton Arts course listings. Positions are our team's judgment.</div>
+  </section>
+
+  <!-- ============ 04 PRICING ============ -->
+  <section class="slide" data-who="Samantha" data-sec="Pricing comparison">
+    <div class="eyebrow rv" style="--i:0">Pricing comparison</div>
+    <h2 class="head rv" style="--i:1">Priced with the market. <span class="soft">Never below it.</span></h2>
+    <div class="price-grid">
+      <div class="card pgroup rv" style="--i:2"><h4>One-time class <span>per seat</span></h4>
+        <div class="prow us" style="--i:0"><div class="nm"><b>Clay House</b> · 90 min</div><div class="track"><div class="fill" style="--w:.164"></div></div><div class="pv">$55</div></div>
+        <div class="prow" style="--i:1"><div class="nm">Art Museum · 3-hr drop-in</div><div class="track"><div class="fill" style="--w:.134"></div></div><div class="pv">$45</div></div>
+      </div>
+      <div class="card pgroup rv" style="--i:3"><h4>Monthly membership <span>per member</span></h4>
+        <div class="prow us" style="--i:0"><div class="nm"><b>Clay House</b> · blended tiers</div><div class="track"><div class="fill" style="--w:.254"></div></div><div class="pv">$85</div></div>
+        <div class="prow" style="--i:1"><div class="nm">UCCA Provo · starting at</div><div class="track"><div class="fill" style="--w:.224"></div></div><div class="pv">$75</div></div>
+      </div>
+      <div class="card pgroup rv" style="--i:4"><h4>6-week course <span>per seat</span></h4>
+        <div class="prow us" style="--i:0"><div class="nm"><b>Clay House</b></div><div class="track"><div class="fill" style="--w:.746"></div></div><div class="pv">$250</div></div>
+        <div class="prow" style="--i:1"><div class="nm">Emerge · Coeur d'Alene</div><div class="track"><div class="fill" style="--w:.746"></div></div><div class="pv">$250</div></div>
+        <div class="prow" style="--i:2"><div class="nm">Workshop SLC (U of U)</div><div class="track"><div class="fill" style="--w:.743"></div></div><div class="pv">$249</div></div>
+        <div class="prow" style="--i:3"><div class="nm">U of U intro wheel</div><div class="track"><div class="fill" style="--w:1"></div></div><div class="pv">$335</div></div>
+      </div>
+      <div class="card pgroup rv" style="--i:5"><h4>Kids' class <span>per child</span></h4>
+        <div class="prow us" style="--i:0"><div class="nm"><b>Clay House</b></div><div class="track"><div class="fill" style="--w:.104"></div></div><div class="pv">$35</div></div>
+        <div class="prow" style="--i:1"><div class="nm">Art Museum · tweens</div><div class="track"><div class="fill" style="--w:.104"></div></div><div class="pv">$35</div></div>
+        <div style="margin-top:22px;font-size:16px;line-height:1.45;color:var(--muted)">Bars share one scale across all four groups, so prices can be compared directly.</div>
+      </div>
+    </div>
+    <div class="takeaway rv" style="--i:7;margin-bottom:34px"><span class="arrow">→</span><span>Raising prices 10% adds about <b class="num" data-to="2437" data-prefix="$">0</b> a month in cash flow. Cutting them 10% loses money even if it brings 10% more customers.</span></div>
+    <div class="foot-src">Sources: theartmuseum.org; utahceramicarts.com; U of U Lifelong Learning catalog; Spokesman-Review (Emerge). Clay House prices are our planning assumptions.</div>
+  </section>
+
+  <!-- ============ 05 LOCATION ============ -->
+  <section class="slide" data-who="Samantha" data-sec="Permanent location vs. rent">
+    <div class="eyebrow rv" style="--i:0">Permanent location vs. rent</div>
+    <h2 class="head rv" style="--i:1">Lease now. <span class="soft">Buy later, once Clay House proves itself.</span></h2>
+    <div class="loc">
+      <div class="card opt rec rv" style="--i:2">
+        <h3>Lease <span class="tag green">Recommended</span></h3>
+        <div class="rows">
+          <div class="r"><span class="k">Cash up front</span><span class="x">~$8K</span></div>
+          <div class="r"><span class="k">Occupancy / month</span><span class="x">$3,750</span></div>
+          <div class="r"><span class="k">Cash break-even / month</span><span class="x green">$23.4K</span></div>
+        </div>
+        <div class="pc"><div class="p">Opens fastest, with little cash tied up</div><div class="p">Easy exit if demand disappoints</div><div class="m">Builds no property equity</div></div>
+      </div>
+      <div class="card opt rv" style="--i:3">
+        <h3>Buy <span class="tag">Revisit at Scale</span></h3>
+        <div class="rows">
+          <div class="r"><span class="k">Cash up front</span><span class="x">~$55K+</span></div>
+          <div class="r"><span class="k">Occupancy / month</span><span class="x">~$2,670</span></div>
+          <div class="r"><span class="k">Cash break-even / month</span><span class="x">~$21.7K</span></div>
+        </div>
+        <div class="pc"><div class="p">Lower monthly cost; builds equity</div><div class="m">Ties up $55K+ before demand is proven</div><div class="m">$250K–$300K commitment in a new city</div></div>
+      </div>
+      <div class="card opt rv" style="--i:4">
+        <h3>Build <span class="tag amber">Not now</span></h3>
+        <div class="rows">
+          <div class="r"><span class="k">Project cost</span><span class="x">~$825K</span></div>
+          <div class="r"><span class="k">Occupancy / month</span><span class="x">~$7,000</span></div>
+          <div class="r"><span class="k">Cash break-even / month</span><span class="x amber">~$28.6K</span></div>
+        </div>
+        <div class="pc"><div class="m">Break-even sits above expected sales ($24.4K)</div><div class="m">A year or more before opening</div><div class="p">Fully custom kiln room and layout</div></div>
+      </div>
+    </div>
+    <div class="takeaway rv" style="--i:6;margin-bottom:34px"><span class="arrow">→</span>Lease 2,500–3,000 sq ft at $15 or less per sq ft. Idaho Falls retail listings run $9.20–$16 per sq ft a year.</div>
+    <div class="foot-src">Lease = 2,500 sq ft at $14 + $4 NNN. Buy/build estimates are ours: 7.5% interest; 20-yr mortgage on 80% of $275K; 25-yr loan on $825K; ~$900/mo property tax, insurance and upkeep. All options include the $2,211/mo equipment loan.</div>
+  </section>
+
+  <!-- ============ 06 OUR EDGE ============ -->
+  <section class="slide" data-who="Matthew" data-sec="Opportunities & competitive advantages">
+    <div class="eyebrow rv" style="--i:0">Opportunities &amp; competitive advantages</div>
+    <h2 class="head rv" style="--i:1">Four advantages a new competitor can't copy.</h2>
+    <div class="edge">
+      <div class="card adv rv" style="--i:2">
+        <div class="big num" data-to="38" data-prefix="−" data-suffix="%">0</div>
+        <h4>Clay at distributor cost</h4>
+        <p>About $0.40/lb through Artistic Industries vs. $0.64/lb small-order list price. Ship from Utah in full loads so freight doesn't eat the savings.</p>
+      </div>
+      <div class="card adv rv" style="--i:3">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M6 15l4-4 3 3 5-6"/></svg></div>
+        <h4>A proven playbook</h4>
+        <p>UCCA already runs this exact mix in Provo: classes, 6-week courses, memberships, kids' programs and events. The curriculum and booking system carry over.</p>
+      </div>
+      <div class="card adv rv" style="--i:4">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-6 9 6v11H3z"/><path d="M9 20v-6h6v6"/></svg></div>
+        <h4>An eastern Idaho supply hub</h4>
+        <p>A clay counter and wholesale to schools and potters. Start with preorders, then stock only what sells.</p>
+      </div>
+      <div class="card adv rv" style="--i:5">
+        <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+        <h4>Learn, then keep practicing</h4>
+        <p>The Art Museum runs three clay classes a month, takes 2–4 weeks per firing stage and won't fire outside work. Clay House can offer weekly classes, practice time and firing.</p>
+      </div>
+    </div>
+    <div class="chips rv" style="--i:7">
+      <span class="lbl">Opportunities</span>
+      <span class="chip">Open-studio practice</span><span class="chip">Firing for outside work</span><span class="chip">Kids' summer camps</span><span class="chip">Company team events</span><span class="chip">Wholesale clay</span>
+    </div>
+    <div class="takeaway rv" style="--i:8;margin-bottom:34px"><span class="arrow">→</span>Cheaper clay raised our contribution margin from 60% to 62%, and turned base-case cash flow from about $0 to about $600 a month.</div>
+    <div class="foot-src">Sources: Rocky Mountain Clay price tiers (Mountain Stone); theartmuseum.org Clay Studio FAQ; utahceramicarts.com; Matthew's opportunity research; team financial model. Clay prices are before freight.</div>
+  </section>
+
+  <!-- ============ 07 LEAN VS FULL ============ -->
+  <section class="slide" data-who="Matthew" data-sec="Minimal equipment vs. fully supplied">
+    <div class="eyebrow rv" style="--i:0">Minimal equipment vs. fully supplied</div>
+    <h2 class="head rv" style="--i:1">Start lean. <span class="soft">Add capacity when members show up.</span></h2>
+    <div class="lvf">
+      <div class="card plan rec rv" style="--i:2">
+        <div class="hd"><h3>Lean start</h3><span class="tag green">Recommended</span></div>
+        <div class="mrow" style="--i:0"><span class="k">Pottery wheels</span><div class="track"><div class="fill" style="--w:.714"></div></div><span class="x">10</span></div>
+        <div class="mrow" style="--i:1"><span class="k">Kilns</span><div class="track"><div class="fill" style="--w:.667"></div></div><span class="x">2</span></div>
+        <div class="mrow" style="--i:2"><span class="k">Equipment</span><div class="track"><div class="fill" style="--w:.81"></div></div><span class="x">$61.9K</span></div>
+        <div class="mrow" style="--i:3"><span class="k">Total to open</span><div class="track"><div class="fill" style="--w:.918"></div></div><span class="x">$163.1K</span></div>
+        <div class="mrow" style="--i:4"><span class="k">Loan payment / mo</span><div class="track"><div class="fill" style="--w:.918"></div></div><span class="x">$2,031</span></div>
+      </div>
+      <div class="card plan rv" style="--i:3">
+        <div class="hd"><h3>Fully supplied</h3><span class="tag">Model baseline</span></div>
+        <div class="mrow" style="--i:0"><span class="k">Pottery wheels</span><div class="track"><div class="fill" style="--w:1"></div></div><span class="x">14</span></div>
+        <div class="mrow" style="--i:1"><span class="k">Kilns</span><div class="track"><div class="fill" style="--w:1"></div></div><span class="x">3</span></div>
+        <div class="mrow" style="--i:2"><span class="k">Equipment</span><div class="track"><div class="fill" style="--w:1"></div></div><span class="x">$76.4K</span></div>
+        <div class="mrow" style="--i:3"><span class="k">Total to open</span><div class="track"><div class="fill" style="--w:1"></div></div><span class="x">$177.6K</span></div>
+        <div class="mrow" style="--i:4"><span class="k">Loan payment / mo</span><div class="track"><div class="fill" style="--w:1"></div></div><span class="x">$2,211</span></div>
+      </div>
+    </div>
+    <div class="takeaway rv" style="--i:6"><span class="arrow">→</span><span><b>Buy only to fix a measured bottleneck.</b> An extra $2,300 wheel pays for itself after about 15 more course seats. Wheels nobody uses add no revenue.</span></div>
+    <div class="takeaway amber rv" style="--i:7;margin-top:12px;margin-bottom:34px"><span class="arrow">!</span><span><b>Kilns are the bottleneck.</b> Start with 2, because 1 kiln has no backup. Add a 3rd when firing waits pass a week or membership passes 35.</span></div>
+    <div class="foot-src">Lean start saves 4 wheels (~$9,200) and 1 kiln (~$5,300). Studio-grade wheels (Brent CXC) and kilns (Skutt KM-1227) from Sheffield Pottery and The Ceramic Shop. Entry-level wheels (~$1,063) would save ~$12K more, but are lighter duty. Wheel payback: $2,300 ÷ ~$159 per course seat.</div>
+  </section>
+
+  <!-- ============ 08 STARTUP COSTS ============ -->
+  <section class="slide" data-who="Jeriah" data-sec="Startup costs">
+    <div class="eyebrow rv" style="--i:0">Startup costs</div>
+    <h2 class="head rv" style="--i:1">What it takes to open the doors.</h2>
+    <div class="su-top rv" style="--i:2">
+      <div class="bigfig num" data-to="177600" data-prefix="$">0</div>
+      <div style="font-size:19px;color:var(--muted);text-align:right;line-height:1.45;max-width:560px">Fully supplied build. <b style="color:var(--green)">$163,100</b> with the lean start.<br>About a fifth of it is a cash cushion for the first months.</div>
+    </div>
+    <div class="stack">
+      <div class="seg" style="--i:0;flex:67.4;background:#16202A">Equipment</div>
+      <div class="seg" style="--i:1;flex:44;background:#3E4C59">Build-out</div>
+      <div class="seg" style="--i:2;flex:37.2;background:#1F6F54">Cash reserve</div>
+      <div class="seg" style="--i:3;flex:18;background:#7D8893">Launch</div>
+      <div class="seg" style="--i:4;flex:11;background:#B5BDC5"></div>
+    </div>
+    <div class="legend5 rv" style="--i:4">
+      <div><i style="background:#16202A"></i><b>$67.4K</b>Equipment: kilns, wheels, pug mill, tables</div>
+      <div><i style="background:#3E4C59"></i><b>$44.0K</b>Build-out: sinks, clay traps, kiln wiring</div>
+      <div><i style="background:#1F6F54"></i><b>$37.2K</b>Cash reserve: 3 months of fixed costs</div>
+      <div><i style="background:#7D8893"></i><b>$18.0K</b>Launch: lease deposit, legal, POS, branding</div>
+      <div><i style="background:#B5BDC5"></i><b>$11.0K</b>Inventory: glazes, clay, retail stock</div>
+    </div>
+    <div class="su-cards">
+      <div class="card rv" style="--i:6"><div class="split"><i style="width:75%;background:var(--ink)"></i><i style="width:25%;background:var(--green)"></i></div><div><h4>Financing: 75% loan, 25% owner</h4><p>$133.2K loan at 10% over 7 years ($2,211/mo). $44.4K owner equity.</p></div></div>
+      <div class="card rv" style="--i:7"><div class="split"><i style="width:13%;background:var(--green)"></i></div><div><h4>Inventory: $11K, not $75K</h4><p>Artistic Industries restocks Clay House at distributor cost, so the shelves don't tie up cash.</p></div></div>
+    </div>
+    <div class="foot-src">Legal filings: Idaho LLC $120 or foreign registration $120, plus DBA $25. Equipment priced from Skutt and Brent retail listings. Build-out and launch costs are team estimates.</div>
+  </section>
+
+  <!-- ============ 09 OPERATING COSTS ============ -->
+  <section class="slide" data-who="Jeriah" data-sec="Monthly operating expenses">
+    <div class="eyebrow rv" style="--i:0">Monthly operating expenses</div>
+    <h2 class="head rv" style="--i:1">$12,400 a month to run. <span class="soft">77% is staff and rent.</span></h2>
+    <div class="ops">
+      <div class="donut rv scale" style="--i:2">
+        <svg width="420" height="420" viewBox="0 0 420 420" id="donut"></svg>
+        <div class="c"><div><div class="v num" data-to="12400" data-prefix="$">0</div><div class="l">fixed costs / month</div></div></div>
+      </div>
+      <div>
+        <div class="oplist" id="oplist"></div>
+        <div class="opplus">
+          <div class="card rv" style="--i:8"><b>+ $2,211 loan payment</b>Brings total fixed cash out to $14,611 a month.</div>
+          <div class="card rv" style="--i:9"><b>+ 38¢ per sales dollar</b>Instructor pay, clay, glaze and card fees, which rise and fall with sales.</div>
+        </div>
+      </div>
+    </div>
+    <div class="foot-src">Manager $42K/yr plus 10% payroll taxes; part-time tech 25 hrs/wk at $16. Rent: 2,500 sq ft at $14 + $4 NNN. Other: insurance, software, internet, maintenance, accounting, cleaning.</div>
+  </section>
+
+  <!-- ============ 10 BREAK-EVEN ============ -->
+  <section class="slide" data-who="Carter" data-sec="Break-even analysis">
+    <div class="eyebrow rv" style="--i:0">Break-even analysis</div>
+    <h2 class="head rv" style="--i:1">Break-even at $19,870 a month. <span class="soft">We expect $24,370.</span></h2>
+    <div class="be">
+      <div class="card chartcard rv scale" style="--i:2"><svg id="cvp" width="856" height="470" viewBox="0 0 856 470"></svg></div>
+      <div class="be-k">
+        <div class="card kpi rv" style="--i:3"><div class="v num" data-to="19870" data-prefix="$">0</div><div class="l"><b>Operating break-even</b> covers rent, staff and all running costs. <span class="green">18.5% safety margin.</span></div></div>
+        <div class="card kpi hl rv" style="--i:4"><div class="v num green" data-to="23413" data-prefix="$">0</div><div class="l"><b>Cash break-even</b> also covers the loan payment. <span class="amber">Only 3.9% margin.</span></div></div>
+        <div class="card units rv" style="--i:5">Cash break-even at our sales mix, per month: about <b>43 members</b>, <b>31 course seats</b>, <b>87 class seats</b>, <b>38 kids</b>, <b>58 paint-a-pots</b> and <b>5 parties</b>.</div>
+      </div>
+    </div>
+    <div class="foot-src">Contribution margin 62.4%: each sales dollar leaves 62¢ after instructor pay, materials and card fees. Expected volume = steady state, reached about month 11.</div>
+  </section>
+
+  <!-- ============ 11 SCENARIOS ============ -->
+  <section class="slide" data-who="Matthew" data-sec="Best, expected & worst case">
+    <div class="eyebrow rv" style="--i:0">Best case · Expected case · Worst case</div>
+    <h2 class="head rv" style="--i:1;font-size:50px">The base case works, barely. <span class="soft">Two levers make it sturdy.</span></h2>
+    <div class="sc-controls rv" style="--i:2">
+      <div class="seg-ctl" id="segctl">
+        <div class="ind"></div>
+        <button data-sc="cons">Conservative</button>
+        <button data-sc="base" class="on">Base</button>
+        <button data-sc="stretch">Stretch</button>
+      </div>
+      <button class="switch" id="levers" aria-pressed="false"><span class="sw"></span>Recommended levers: lean start + 10% price</button>
+      <div class="sc-desc" id="scdesc">Volume at plan. Full equipment, current prices.</div>
+    </div>
+    <div class="sc">
+      <div class="sc-k">
+        <div class="card kpi rv" id="k1" style="--i:3"><div class="v">$0</div><div class="l">Monthly revenue at steady state</div></div>
+        <div class="card kpi rv" id="k2" style="--i:4"><div class="v">$0</div><div class="l">Monthly cash flow after the loan payment</div></div>
+        <div class="card kpi rv" id="k3" style="--i:5"><div class="v">$0</div><div class="l">Deepest cash need during ramp-up</div></div>
+        <div class="card kpi rv" id="k4" style="--i:6"><div class="v">—</div><div class="l">Ramp-up losses fully repaid</div></div>
+      </div>
+      <div class="card chartcard rv scale" style="--i:4;padding:16px 18px 6px"><svg id="cash" width="900" height="455" viewBox="0 0 900 455"></svg></div>
+    </div>
+    <div class="foot-src">Base = planning case, not a forecast. Cross-check: Matthew's separate small-studio model also clears only ~$510/mo in its base case. Conservative = 80% volume; Stretch = 120%.</div>
+  </section>
+
+  <!-- ============ 12 CLOSE ============ -->
+  <section class="slide s-close" data-who="Team" data-sec="Closing remarks">
+    <div class="eyebrow rv" style="--i:0">Clay House · Idaho Falls</div>
+    <div class="thanks"><span class="ch" style="--j:0">T</span><span class="ch" style="--j:1">h</span><span class="ch" style="--j:2">a</span><span class="ch" style="--j:3">n</span><span class="ch" style="--j:4">k</span><span class="ch" style="--j:5">&nbsp;</span><span class="ch" style="--j:6">y</span><span class="ch" style="--j:7">o</span><span class="ch" style="--j:8">u</span><span class="ch green" style="--j:9">.</span></div>
+    <div class="q">Carter · Samantha · Matthew · Jeriah</div>
+  </section>
+
+  <div id="chrome">
+    <div id="who"></div>
+    <div id="dots"></div>
+    <div id="counter">01 <span>/ 12</span></div>
+  </div>
+
+  <div id="notes">
+    <div><div class="n-who">Presenter</div><div class="n-name" id="nName"></div><div class="n-sec" id="nSec"></div></div>
+    <ul id="nPts"></ul>
+    <div class="n-time"><div class="n-clock" id="nClock">0:00</div><div class="n-pace" id="nPace"></div><div class="n-keys">N notes · T restart timer · F full screen</div></div>
+  </div>
+</div>
+
+<script>
+(()=>{
+/* ================= Scale stage to viewport ================= */
+const root=document.documentElement;
+function fit(){root.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900));}
+addEventListener('resize',fit);fit();
+
+/* ================= Helpers ================= */
+const $=(s,c=document)=>c.querySelector(s), $$=(s,c=document)=>[...c.querySelectorAll(s)];
+const ease=t=>1-Math.pow(1-t,3), easeIO=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const fmt=(n,dec=0)=>Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});
+const money=n=>(n<0?'−':'')+'$'+fmt(Math.round(n));
+const kmoney=n=>{const a=Math.abs(n);return (n<0?'−':'')+'$'+(a>=1000?Math.round(a/1000)+'K':Math.round(a));};
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;}
+
+function countUp(node,delay=0){
+  const to=parseFloat(node.dataset.to),dec=+(node.dataset.dec||0),pre=node.dataset.prefix||'',suf=node.dataset.suffix||'';
+  const dur=1300;node.textContent=pre+fmt(0,dec)+suf;
+  clearTimeout(node._t);cancelAnimationFrame(node._r);
+  node._t=setTimeout(()=>{const t0=performance.now();
+    const step=now=>{const p=Math.min(1,(now-t0)/dur);node.textContent=pre+fmt(to*ease(p),dec)+suf;if(p<1)node._r=requestAnimationFrame(step);};
+    node._r=requestAnimationFrame(step);},delay);
+}
+
+/* ================= Data (from the team's break-even model) ================= */
+const M={rev:24370,cm:15208.45,fixed:12400.2,loan:2211.285,leanLoan:2030.747,reserve:37200.6};
+const ramp=[.5,.55,.6,.65,.7,.75,.8,.85,.9,.95];while(ramp.length<72)ramp.push(1);
+
+/* ================= Donut (slide 9) ================= */
+const opsData=[
+  {k:'Staff',s:'Manager + part-time studio tech',v:5755,c:'#16202A'},
+  {k:'Rent & NNN',s:'2,500 sq ft, all-in',v:3750,c:'#3E4C59'},
+  {k:'Utilities',s:'Kiln electricity, heat, water',v:950,c:'#6B7885'},
+  {k:'Marketing',s:'Ads, events, listings',v:750,c:'#9AA5B1'},
+  {k:'Everything else',s:'Insurance, software, upkeep, accounting',v:1195,c:'#C9D0D7'}];
+(function(){
+  const svg=$('#donut'),r=180,C=2*Math.PI*r,total=opsData.reduce((a,b)=>a+b.v,0);let acc=0;
+  el('circle',{cx:210,cy:210,r,fill:'none',stroke:'rgba(22,32,42,.05)','stroke-width':58},svg);
+  opsData.forEach((d,i)=>{const len=d.v/total*C-3;
+    const c=el('circle',{cx:210,cy:210,r,class:'seg',stroke:d.c,'stroke-dasharray':`${len} ${C}`,'stroke-dashoffset':len,transform:`rotate(${acc/total*360} 210 210)`,style:`--i:${i}`},svg);
+    c.dataset.len=len;acc+=d.v;});
+  const list=$('#oplist');
+  opsData.forEach((d,i)=>{const row=document.createElement('div');row.className='oprow rv';row.style.setProperty('--i',3+i);
+    row.innerHTML=`<i style="background:${d.c}"></i><div class="k">${d.k}<small>${d.s}</small></div><div class="x">$${fmt(d.v)}</div><div class="p">${Math.round(d.v/total*100)}%</div>`;list.appendChild(row);});
+})();
+function donutEnter(on){$$('#donut circle.seg').forEach(c=>c.setAttribute('stroke-dashoffset',on?0:c.dataset.len));}
+
+/* ================= CVP chart (slide 10) ================= */
+(function(){
+  const svg=$('#cvp'),W=856,H=470,L=74,R=24,T=24,B=58,xMax=1.4,yMax=36000;
+  const X=v=>L+v/xMax*(W-L-R),Y=v=>T+(1-v/yMax)*(H-T-B);
+  const vcost=M.rev-M.cm; // variable cost at 100%
+  const rev=x=>x*M.rev, op=x=>M.fixed+x*vcost, cash=x=>M.fixed+M.loan+x*vcost;
+  const beOp=M.fixed/M.cm, beCash=(M.fixed+M.loan)/M.cm;
+  const g=el('g',{},svg);
+  for(let y=0;y<=yMax;y+=6000){el('line',{x1:L,x2:W-R,y1:Y(y),y2:Y(y),stroke:'rgba(22,32,42,'+(y?'.07':'.25')+')'},g);
+    const t=el('text',{x:L-12,y:Y(y)+5,'text-anchor':'end'},g);t.textContent=y?'$'+y/1000+'K':'$0';}
+  for(let x=0;x<=1.4001;x+=.2){const t=el('text',{x:X(x),y:H-B+26,'text-anchor':'middle'},g);t.textContent=Math.round(x*100)+'%';}
+  const xl=el('text',{x:(L+W-R)/2,y:H-8,'text-anchor':'middle',style:'font-size:14px;fill:#5E6873;font-weight:600'},g);xl.textContent='Sales volume as % of expected (monthly)';
+  // loss & profit areas between revenue and cash cost
+  const poly=(a,b)=>{const pts=[];for(let i=0;i<=20;i++){const x=a+(b-a)*i/20;pts.push(X(x)+','+Y(rev(x)));}for(let i=20;i>=0;i--){const x=a+(b-a)*i/20;pts.push(X(x)+','+Y(cash(x)));}return pts.join(' ');};
+  el('polygon',{points:poly(0,beCash),fill:'rgba(200,125,40,.10)',class:'fadein',style:'transition-delay:1.2s'},svg);
+  el('polygon',{points:poly(beCash,xMax),fill:'rgba(31,111,84,.12)',class:'fadein',style:'transition-delay:1.4s'},svg);
+  const ltxt=el('text',{x:X(.5),y:Y(15000),'text-anchor':'middle',class:'fadein',style:'transition-delay:1.5s;font-size:16px;fill:#C87D28;font-weight:700'},svg);ltxt.textContent='Loss';
+  const ptxt=el('text',{x:X(1.3),y:Y(29000),'text-anchor':'middle',class:'fadein',style:'transition-delay:1.6s;font-size:16px;fill:#1F6F54;font-weight:700'},svg);ptxt.textContent='Profit';
+  // expected line
+  el('line',{x1:X(1),x2:X(1),y1:Y(0),y2:Y(34000),stroke:'#16202A','stroke-dasharray':'3 5','stroke-opacity':.45,class:'fadein',style:'transition-delay:1.7s'},svg);
+  const et=el('text',{x:X(1)-10,y:Y(34400),'text-anchor':'end',class:'fadein',style:'transition-delay:1.7s;font-size:15px;fill:#16202A;font-weight:650'},svg);et.textContent='Expected · $24.4K';
+  // lines
+  const line=(f,attrs,delay)=>el('path',Object.assign({d:`M${X(0)},${Y(f(0))} L${X(xMax)},${Y(f(xMax))}`,fill:'none',pathLength:1,class:'draw',style:`transition-delay:${delay}s`},attrs),svg);
+  line(op,{stroke:'#8E979F','stroke-width':2.5,'stroke-dasharray':'1'},.35);
+  line(cash,{stroke:'#16202A','stroke-width':3.5},.25);
+  line(rev,{stroke:'#1F6F54','stroke-width':4,'stroke-linecap':'round'},.45);
+  const lab=(x,y,txt,col,anchor='start',w=600)=>{const t=el('text',{x,y,'text-anchor':anchor,class:'fadein',style:`transition-delay:1.3s;font-size:15px;fill:${col};font-weight:${w}`},svg);t.textContent=txt;};
+  lab(X(1.4)-4,Y(rev(1.4))-12,'Revenue','#1F6F54','end',700);
+  const ang=Math.atan2(Y(cash(.5))-Y(cash(0)),X(.5)-X(0))*180/Math.PI;
+  const rl=(x,y,txt,col,w)=>{const t=el('text',{x,y,transform:`rotate(${ang} ${x} ${y})`,class:'fadein',style:`transition-delay:1.3s;font-size:15px;fill:${col};font-weight:${w}`},svg);t.textContent=txt;};
+  rl(X(.04),Y(cash(.04))-10,'Total costs incl. loan','#16202A',650);
+  rl(X(.04),Y(op(.04))+22,'Operating costs','#8E979F',600);
+  // BE dots
+  const dot=(x,y,fill,delay)=>{const gg=el('g',{class:'pop',style:`transition-delay:${delay}s`},svg);
+    el('circle',{cx:X(x),cy:Y(y),r:16,fill:'rgba(31,111,84,.16)'},gg);el('circle',{cx:X(x),cy:Y(y),r:7.5,fill,stroke:'#1F6F54','stroke-width':3},gg);return gg;};
+  dot(beOp,beOp*M.rev,'#fff',1.9);
+  const t1=el('text',{x:X(beOp)+18,y:Y(beOp*M.rev)+32,'text-anchor':'start',class:'fadein',style:'transition-delay:2s;font-size:15px;fill:#1F6F54;font-weight:700'},svg);t1.textContent='Operating break-even · $19.9K';
+  dot(beCash,beCash*M.rev,'#1F6F54',2.15);
+  const t2=el('text',{x:X(beCash)-18,y:Y(beCash*M.rev)-20,'text-anchor':'end',class:'fadein',style:'transition-delay:2.25s;font-size:15px;fill:#1F6F54;font-weight:700'},svg);t2.textContent='Cash break-even · $23.4K';
+})();
+
+/* ================= Scenario simulator (slide 11) ================= */
+const SC={cons:{v:.8,d:'Volume 20% below plan.'},base:{v:1,d:'Volume at plan.'},stretch:{v:1.2,d:'Volume 20% above plan.'}};
+let scKey='base',levers=false;
+function simulate(vol,lev){
+  const price=lev?1.1:1, cm=vol*(M.cm+(price-1)*M.rev), rev=vol*M.rev*price, loan=lev?M.leanLoan:M.loan;
+  let cum=0,trough=0,pay=null;const pts=[0];
+  for(let m=1;m<=72;m++){const cf=ramp[m-1]*cm-M.fixed-loan;cum+=cf;pts.push(cum);if(cum<trough)trough=cum;if(pay===null&&trough<0&&cum>=0)pay=m;}
+  return {rev,cf:cm-M.fixed-loan,trough,pay,pts};
+}
+const cashSvg=$('#cash');const CW=900,CH=455,CL=78,CR=28,CT=26,CB=52;
+const cx=m=>CL+m/72*(CW-CL-CR);
+let cur={pts:new Array(73).fill(0),ymin:-60000,ymax:60000,pay:null},anim=null;
+const gGrid=el('g',{},cashSvg), gRes=el('g',{},cashSvg);
+const area=el('path',{fill:'rgba(31,111,84,.08)'},cashSvg);
+const pathEl=el('path',{fill:'none',stroke:'#1F6F54','stroke-width':4,'stroke-linejoin':'round','stroke-linecap':'round',pathLength:1,class:'draw',style:'transition-duration:1.8s;transition-delay:.5s'},cashSvg);
+const gMark=el('g',{class:'fadein',style:'transition-delay:2s'},cashSvg);
+const mRing=el('circle',{r:17,fill:'rgba(31,111,84,.16)'},gMark),mDot=el('circle',{r:7.5,fill:'#1F6F54',stroke:'#fff','stroke-width':3},gMark);
+const mTxt=el('text',{'text-anchor':'middle',style:'font-size:15px;font-weight:700;fill:#1F6F54'},gMark);
+const noPay=el('text',{style:'font-size:16px;font-weight:700;fill:#C87D28',class:'fadein','text-anchor':'end'},cashSvg);
+function nice(span){const raw=span/5,p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p;return (n<1.5?1:n<3?2.5:n<7?5:10)*p;}
+function render(s){
+  const Y=v=>CT+(s.ymax-v)/(s.ymax-s.ymin)*(CH-CT-CB);
+  gGrid.innerHTML='';const st=nice(s.ymax-s.ymin);
+  for(let v=Math.ceil(s.ymin/st)*st;v<=s.ymax;v+=st){const z=Math.abs(v)<1e-6;
+    el('line',{x1:CL,x2:CW-CR,y1:Y(v),y2:Y(v),stroke:z?'rgba(22,32,42,.35)':'rgba(22,32,42,.07)','stroke-width':z?1.5:1},gGrid);
+    const t=el('text',{x:CL-12,y:Y(v)+5,'text-anchor':'end'},gGrid);t.textContent=z?'$0':kmoney(v);}
+  for(let y=0;y<=6;y++){const t=el('text',{x:cx(y*12),y:CH-CB+26,'text-anchor':'middle'},gGrid);t.textContent=y?'Year '+y:'Open';}
+  gRes.innerHTML='';const ry=Y(-M.reserve);
+  if(ry>CT&&ry<CH-CB){el('line',{x1:CL,x2:CW-CR,y1:ry,y2:ry,stroke:'#C87D28','stroke-width':2,'stroke-dasharray':'7 6'},gRes);
+    const t=el('text',{x:CW-CR-6,y:ry+20,'text-anchor':'end',style:'font-size:14px;fill:#C87D28;font-weight:650'},gRes);t.textContent='Startup cash reserve · −$37K';}
+  let d='';s.pts.forEach((v,i)=>{d+=(i?'L':'M')+cx(i).toFixed(1)+','+Y(v).toFixed(1);});
+  pathEl.setAttribute('d',d);
+  area.setAttribute('d',d+`L${cx(72)},${Y(0)}L${cx(0)},${Y(0)}Z`);
+  const end=s.pts[72];pathEl.setAttribute('stroke',end>=0?'#1F6F54':'#C87D28');area.setAttribute('fill',end>=0?'rgba(31,111,84,.08)':'rgba(200,125,40,.08)');
+  if(s.payX!=null){gMark.style.visibility='visible';const px=cx(s.payX),py=Y(0);
+    mRing.setAttribute('cx',px);mRing.setAttribute('cy',py);mDot.setAttribute('cx',px);mDot.setAttribute('cy',py);
+    const right=px>CW-300;mTxt.setAttribute('text-anchor',right?'end':'start');mTxt.setAttribute('x',right?px-6:px+18);mTxt.setAttribute('y',right?py-26:py+32);mTxt.textContent='Losses repaid · month '+Math.round(s.payX);
+    noPay.textContent='';}
+  else{gMark.style.visibility='hidden';noPay.setAttribute('x',CW-CR-8);noPay.setAttribute('y',CT+20);noPay.textContent='Losses never repaid within 6 years';}
+}
+function targetState(){const r=simulate(SC[scKey].v,levers);const mn=Math.min(...r.pts,-M.reserve),mx=Math.max(...r.pts,0);
+  const pad=(mx-mn)*.12;return {pts:r.pts,ymin:mn-pad,ymax:Math.max(mx+pad,pad*2),payX:r.pay,r};}
+function tweenTo(tg,dur=750){cancelAnimationFrame(anim);const from={pts:cur.pts.slice(),ymin:cur.ymin,ymax:cur.ymax,payX:cur.payX};const t0=performance.now();
+  const step=now=>{const p=Math.min(1,(now-t0)/dur),e=easeIO(p);
+    const s={pts:from.pts.map((v,i)=>v+(tg.pts[i]-v)*e),ymin:from.ymin+(tg.ymin-from.ymin)*e,ymax:from.ymax+(tg.ymax-from.ymax)*e,
+      payX:tg.payX==null?null:(from.payX==null?tg.payX:from.payX+(tg.payX-from.payX)*e)};
+    render(s);cur=s;if(p<1)anim=requestAnimationFrame(step);};
+  anim=requestAnimationFrame(step);}
+function setKPI(id,val,fmtFn,cls){const k=$('#'+id),v=$('.v',k);k.classList.remove('bad','good');if(cls)k.classList.add(cls);
+  const from=k._v??0;k._v=val;cancelAnimationFrame(k._r);const t0=performance.now();
+  if(typeof val!=='number'){v.textContent=val;return;}
+  const step=now=>{const p=Math.min(1,(now-t0)/850);v.textContent=fmtFn(from+(val-from)*ease(p));if(p<1)k._r=requestAnimationFrame(step);};k._r=requestAnimationFrame(step);}
+function updateScenario(animateChart=true){
+  const tg=targetState(),r=tg.r;
+  setKPI('k1',r.rev,money);
+  setKPI('k2',r.cf,money,r.cf>=0?'good':'bad');
+  setKPI('k3',r.trough,money,-r.trough>M.reserve?'bad':null);
+  if(r.pay){const k=$('#k4');k._v=null;setKPI('k4',r.pay,n=>'Month '+Math.round(n),r.pay<=24?'good':'bad');}
+  else{const k=$('#k4');k.classList.remove('good');k.classList.add('bad');$('.v',k).textContent='Not in 6 yrs';k._v=0;}
+  $('#scdesc').textContent=SC[scKey].d+(levers?' Lean start, prices +10%.':' Full equipment, today\'s prices.');
+  if(animateChart)tweenTo(tg);else{render(tg);cur=tg;}
+}
+function placeInd(){const on=$('#segctl button.on'),ind=$('#segctl .ind');ind.style.width=on.offsetWidth+'px';ind.style.transform=`translateX(${on.offsetLeft-5}px)`;}
+$$('#segctl button').forEach(b=>b.addEventListener('click',()=>{if(shatterBusy)return;const was=scKey;$$('#segctl button').forEach(x=>x.classList.toggle('on',x===b));scKey=b.dataset.sc;placeInd();
+  if(scKey==='cons'&&was!=='cons'&&!reduceMotion)shatter(()=>updateScenario());else updateScenario();}));
+$('#levers').addEventListener('click',e=>{levers=!levers;e.currentTarget.classList.toggle('on',levers);e.currentTarget.setAttribute('aria-pressed',levers);updateScenario();});
+function scenarioEnter(){placeInd();$$('.sc-k .kpi').forEach(k=>k._v=0);const tg=targetState();cur={...tg};render(tg);updateScenario(false);}
+
+/* ================= Pot shatter (slide 11, on "Conservative") ================= */
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fx=document.createElement('canvas');fx.id='fx';$('#cash').closest('.slide').appendChild(fx);
+const fctx=fx.getContext('2d');
+const PW=200,PH=250,RES=3,IMP={x:100,y:247};
+let shatterBusy=false;
+function rng(seed){seed=seed%2147483647||1;return()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+function potPath(c){
+  c.beginPath();c.moveTo(66,248);c.lineTo(134,248);c.lineTo(131,238);
+  c.bezierCurveTo(168,226,196,190,193,148);c.bezierCurveTo(190,104,154,80,139,56);
+  c.bezierCurveTo(133,44,134,32,141,23);c.bezierCurveTo(145,17,151,14,153,10);
+  c.lineTo(47,10);
+  c.bezierCurveTo(49,14,55,17,59,23);c.bezierCurveTo(66,32,67,44,61,56);
+  c.bezierCurveTo(46,80,10,104,7,148);c.bezierCurveTo(4,190,32,226,69,238);c.closePath();
+}
+function renderPot(){
+  const cv=document.createElement('canvas');cv.width=PW*RES;cv.height=PH*RES;
+  const c=cv.getContext('2d');c.scale(RES,RES);const r=rng(11);
+  potPath(c);c.save();c.clip();
+  let g=c.createLinearGradient(0,0,0,PH);g.addColorStop(0,'#CB845E');g.addColorStop(1,'#A65E3B');
+  c.fillStyle=g;c.fillRect(0,0,PW,PH);
+  // glaze dipped over the shoulder, with soft drips
+  c.beginPath();c.moveTo(0,0);c.lineTo(PW,0);c.lineTo(PW,97);
+  [[176,108],[149,126],[122,103],[95,134],[69,106],[43,119],[19,102]].forEach(([x,y])=>{
+    const b=95+r()*4;c.lineTo(x+9,b);c.bezierCurveTo(x+6,b,x+6,y,x,y);c.bezierCurveTo(x-6,y,x-6,b,x-9,b);});
+  c.lineTo(0,97);c.closePath();
+  g=c.createLinearGradient(0,0,0,135);g.addColorStop(0,'#1B5D47');g.addColorStop(.75,'#2A7A5D');g.addColorStop(1,'#3A8C6C');
+  c.fillStyle=g;c.fill();
+  // throwing rings
+  for(let y=30;y<244;y+=8+r()*7){
+    c.beginPath();c.moveTo(0,y);c.quadraticCurveTo(100,y+5,200,y);c.strokeStyle='rgba(40,18,8,.07)';c.lineWidth=.9;c.stroke();
+    c.beginPath();c.moveTo(0,y+1.4);c.quadraticCurveTo(100,y+6.4,200,y+1.4);c.strokeStyle='rgba(255,240,225,.06)';c.stroke();}
+  // speckle
+  for(let i=0;i<320;i++){c.fillStyle=r()<.6?'rgba(60,28,12,.16)':'rgba(255,242,228,.14)';c.beginPath();c.arc(r()*PW,r()*PH,.25+r()*.6,0,7);c.fill();}
+  // form shading
+  g=c.createLinearGradient(0,0,PW,0);
+  g.addColorStop(0,'rgba(28,12,5,.55)');g.addColorStop(.17,'rgba(28,12,5,.14)');g.addColorStop(.34,'rgba(255,244,230,.16)');
+  g.addColorStop(.52,'rgba(0,0,0,0)');g.addColorStop(.8,'rgba(28,12,5,.24)');g.addColorStop(1,'rgba(28,12,5,.6)');
+  c.fillStyle=g;c.fillRect(0,0,PW,PH);
+  g=c.createLinearGradient(0,0,0,PH);g.addColorStop(.6,'rgba(28,12,5,0)');g.addColorStop(1,'rgba(28,12,5,.32)');c.fillStyle=g;c.fillRect(0,0,PW,PH);
+  c.save();c.translate(62,112);c.scale(.3,1);g=c.createRadialGradient(0,0,0,0,0,80);
+  g.addColorStop(0,'rgba(255,255,255,.30)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,80,0,7);c.fill();c.restore();
+  c.restore();
+  // rim + opening
+  c.beginPath();c.ellipse(100,10,53,6.5,0,0,7);c.fillStyle='#24684F';c.fill();
+  c.beginPath();c.ellipse(100,10.6,46,4.6,0,0,7);g=c.createLinearGradient(0,6,0,15);g.addColorStop(0,'#120a06');g.addColorStop(1,'#3a2418');c.fillStyle=g;c.fill();
+  c.beginPath();c.ellipse(100,10,53,6.5,0,.1,Math.PI-.1);c.strokeStyle='rgba(255,255,255,.22)';c.lineWidth=.8;c.stroke();
+  return cv;
+}
+const potImg=renderPot();
+function buildShards(){
+  const r=rng((Math.random()*2e9)|0),nA=10,rings=[0,44,98,152,205,250,310];
+  const angs=[];for(let j=0;j<=nA;j++){let a=Math.PI+Math.PI*j/nA;if(j>0&&j<nA)a+=(r()-.5)*Math.PI/nA*.7;angs.push(a);}
+  const last=rings.length-1;
+  const P=rings.map((R,i)=>angs.map((a,j)=>{if(!i)return {x:IMP.x,y:IMP.y};
+    const rr=i<last?R*(1+(r()-.5)*.38):R, aa=a+(i<last&&j>0&&j<nA?(r()-.5)*.14:0);
+    return {x:IMP.x+Math.cos(aa)*rr,y:Math.min(IMP.y,IMP.y+Math.sin(aa)*rr)};}));
+  const polys=[];
+  for(let i=0;i<last;i++)for(let j=0;j<nA;j++){const a=P[i][j],b=P[i][j+1],c=P[i+1][j+1],d=P[i+1][j];
+    if(!i)polys.push([a,c,d]);
+    else if(r()<.4){if(r()<.5){polys.push([a,b,c],[a,c,d]);}else{polys.push([a,b,d],[b,c,d]);}}
+    else polys.push([a,b,c,d]);}
+  const out=[];
+  polys.forEach(poly=>{
+    const xs=poly.map(p=>p.x),ys=poly.map(p=>p.y),bx=Math.min(...xs)-2,by=Math.min(...ys)-2,w=Math.max(...xs)+2-bx,h=Math.max(...ys)+2-by;
+    if(w<3||h<3)return;
+    const cv=document.createElement('canvas');cv.width=Math.ceil(w*RES);cv.height=Math.ceil(h*RES);const c=cv.getContext('2d');
+    c.scale(RES,RES);c.translate(-bx,-by);
+    const path=()=>{c.beginPath();poly.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.closePath();};
+    path();c.save();c.clip();c.drawImage(potImg,0,0,PW,PH);
+    c.globalCompositeOperation='source-atop';path();c.strokeStyle='rgba(228,176,142,.9)';c.lineWidth=1.7;c.stroke();c.restore();
+    const d=c.getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=32)if(d[i]>40)n++;
+    if(n<5)return;
+    const cx0=xs.reduce((a,b)=>a+b)/xs.length,cy0=ys.reduce((a,b)=>a+b)/ys.length;
+    const dx=cx0-IMP.x,dy=cy0-IMP.y,dist=Math.hypot(dx,dy)||1,f=1-Math.min(1,dist/260)*.65;
+    out.push({cv,ox:bx-cx0,oy:by-cy0,w,h,lx:cx0,ly:cy0,verts:poly.map(p=>({x:p.x-cx0,y:p.y-cy0})),
+      vx:dx/dist*(130+r()*330)+(r()-.5)*70,vy:-(140+r()*420)*f,w0:(r()-.5)*13,a:0,rest:false});
+  });
+  return out;
+}
+function shatter(onImpact){
+  if(shatterBusy)return;shatterBusy=true;
+  const slide=fx.parentElement,s=parseFloat(getComputedStyle(root).getPropertyValue('--s'))||1;
+  const k=Math.min(3,s*(devicePixelRatio||1));fx.width=Math.round(1600*k);fx.height=Math.round(900*k);
+  const sr=slide.getBoundingClientRect(),cr=$('#cash').getBoundingClientRect();
+  const potX=(cr.left-sr.left)/s+cx(30)/CW*(cr.width/s), floorY=(cr.top-sr.top)/s+(CH-CB)/CH*(cr.height/s);
+  const shards=buildShards(),T=.6,startY=-40,G=2600;
+  const r=Math.random,dust=[],puffs=[];
+  let t0=performance.now(),last=t0,hit=false;
+  const shadow=(p,al)=>{const rx=26+72*p,g=fctx.createRadialGradient(potX,floorY+2,0,potX,floorY+2,rx);
+    g.addColorStop(0,`rgba(22,32,42,${al})`);g.addColorStop(1,'rgba(22,32,42,0)');
+    fctx.save();fctx.translate(potX,floorY+2);fctx.scale(1,.13);fctx.translate(-potX,-floorY-2);fctx.fillStyle=g;fctx.beginPath();fctx.arc(potX,floorY+2,rx,0,7);fctx.fill();fctx.restore();};
+  function frame(now){
+    const t=(now-t0)/1000,dt=Math.min(.033,(now-last)/1000);last=now;
+    fctx.setTransform(k,0,0,k,0,0);fctx.clearRect(0,0,1600,900);
+    if(t<T){
+      const p=t/T,y=startY+(floorY-startY)*p*p;
+      shadow(p,.26*p*p);
+      fctx.save();fctx.globalAlpha=Math.min(1,p*5);fctx.drawImage(potImg,potX-IMP.x,y-IMP.y,PW,PH);fctx.restore();
+    }else{
+      const ti=t-T;
+      if(!hit){hit=true;
+        shards.forEach(sh=>{sh.x=potX+sh.lx-IMP.x;sh.y=floorY+sh.ly-IMP.y;});
+        for(let i=0;i<46;i++){const sp=60+r()*300,dir=r()<.5?-1:1;
+          dust.push({x:potX+(r()-.5)*70,y:floorY-1-r()*6,vx:dir*sp,vy:-(20+r()*230),rad:.8+r()*2.4,life:.5+r()*.8,age:0,
+            col:['#C9805A','#E4BC9E','#A65E3B','#2A7A5D','#DCC7B5'][(r()*5)|0]});}
+        for(let i=0;i<6;i++)puffs.push({x:potX+(i-2.5)*16,vx:(i-2.5)*42,y:floorY-8,r0:14+r()*10});
+        slide.animate([{translate:'0 0'},{translate:'0 5px'},{translate:'0 -3px'},{translate:'0 1.5px'},{translate:'0 0'}],{duration:340,easing:'ease-out'});
+        onImpact&&onImpact();
+      }
+      if(ti<.35)shadow(1,.26*(1-ti/.35));
+      const fade=ti<1.5?1:Math.max(0,1-(ti-1.5)/.8);
+      puffs.forEach(pf=>{const p=Math.min(1,ti/1.1),rad=pf.r0+60*(1-Math.pow(1-p,3));const x=pf.x+pf.vx*p;
+        const g=fctx.createRadialGradient(x,pf.y,0,x,pf.y,rad);g.addColorStop(0,`rgba(214,170,140,${.16*(1-p)})`);g.addColorStop(1,'rgba(214,170,140,0)');
+        fctx.fillStyle=g;fctx.beginPath();fctx.arc(x,pf.y,rad,0,7);fctx.fill();});
+      shards.forEach(sh=>{
+        if(!sh.rest){sh.vy+=G*dt;sh.x+=sh.vx*dt;sh.y+=sh.vy*dt;sh.a+=sh.w0*dt;}
+        const sn=Math.sin(sh.a),cs=Math.cos(sh.a);let low=-1e9;sh.verts.forEach(v=>{low=Math.max(low,v.x*sn+v.y*cs);});
+        if(sh.y+low>floorY){sh.y=floorY-low;
+          if(sh.vy>0){sh.vy*=-.28;sh.vx*=.55;sh.w0*=.45;if(Math.abs(sh.vy)<45){sh.vy=0;}}
+          sh.vx*=Math.pow(.015,dt);sh.w0*=Math.pow(.01,dt);if(Math.abs(sh.vx)<4&&sh.vy===0)sh.rest=true;}
+        fctx.save();fctx.globalAlpha=fade;fctx.translate(sh.x,sh.y);fctx.rotate(sh.a);fctx.drawImage(sh.cv,sh.ox,sh.oy,sh.w,sh.h);fctx.restore();});
+      dust.forEach(d=>{d.age+=dt;if(d.age>d.life)return;d.vy+=700*dt;d.vx*=Math.pow(.12,dt);d.x+=d.vx*dt;d.y=Math.min(floorY,d.y+d.vy*dt);
+        fctx.globalAlpha=(1-d.age/d.life)*.9*fade;fctx.fillStyle=d.col;fctx.beginPath();fctx.arc(d.x,d.y,d.rad,0,7);fctx.fill();});
+      fctx.globalAlpha=1;
+      if(ti>2.35){fctx.clearRect(0,0,1600,900);shatterBusy=false;return;}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ================= Closing slide: pottery wheel ================= */
+const wcv=document.createElement('canvas');wcv.id='wheelfx';$('.s-close').prepend(wcv);
+const wctx=wcv.getContext('2d');
+const WX=800,WY=756,WR=232,PP=.16,WT=18,NR=64;
+const clamp01=x=>Math.max(0,Math.min(1,x));
+function crs(pts,u){let i=0;while(i<pts.length-2&&u>pts[i+1][0])i++;
+  const p0=pts[Math.max(i-1,0)][1],p1=pts[i][1],p2=pts[i+1][1],p3=pts[Math.min(i+2,pts.length-1)][1];
+  const t=clamp01((u-pts[i][0])/(pts[i+1][0]-pts[i][0]));
+  return .5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t);}
+const KF=[
+ {h:92,o:0,f:u=>104*Math.pow(Math.max(0,1-u*u),.55)*(1-.08*u)},
+ {h:236,o:0,f:u=>66*(1-.5*u)*Math.pow(Math.max(0,1-Math.pow(u,5)),.5)+Math.pow(1-u,6)*12},
+ {h:120,o:0,f:u=>98*Math.pow(Math.max(0,1-Math.pow(u,2.4)),.5)+Math.pow(1-u,6)*8},
+ {h:206,o:1,f:u=>crs([[0,86],[.06,76],[.3,72],[.7,70],[1,72]],u)},
+ {h:285,o:1,f:u=>crs([[0,50],[.05,63],[.18,95],[.36,114],[.52,104],[.66,74],[.77,50],[.86,45],[.94,52],[1,61]],u)}
+].map(k=>({h:k.h,o:k.o,r:Array.from({length:NR},(_,i)=>k.f(i/(NR-1)))}));
+const SEG=[[1.25,2.0,0,1],[2.1,2.8,1,2],[2.9,3.65,2,3],[3.75,4.65,3,4]];
+const T_LAND=1.05,T_TEXT=5.15,T_END=6.7,WW=8.5;
+function shapeAt(t){let a=KF[0],b=KF[0],e=0;
+  for(const [s,en,i,j] of SEG){if(t>=en){a=b=KF[j];e=0;}else if(t>=s){a=KF[i];b=KF[j];e=easeIO((t-s)/(en-s));break;}else break;}
+  return {h:a.h+(b.h-a.h)*e,o:a.o+(b.o-a.o)*e,r:a.r.map((v,i)=>v+(b.r[i]-v)*e)};}
+function phiAt(t){if(t<.8)return WW*t*t/1.6;const p2=WW*.4;if(t<4.9)return p2+WW*(t-.8);
+  const p=Math.min(1,(t-4.9)/1.6);return p2+WW*4.1+WW*1.6*(1-Math.pow(1-p,3))/3;}
+function spinAt(t){return t<.8?t/.8:t<4.9?1:Math.pow(1-Math.min(1,(t-4.9)/1.6),2);}
+function uGrad(stops){const g=wctx.createLinearGradient(-1,0,1,0);stops.forEach(([p,c])=>g.addColorStop(p,c));return g;}
+const gClay=uGrad([[0,'#5C2E1A'],[.1,'#86462A'],[.26,'#B56D47'],[.36,'#E0A07A'],[.42,'#C67D57'],[.62,'#A45C3A'],[.84,'#7C4228'],[1,'#552A17']]);
+const gGlaze=uGrad([[0,'#0C3024'],[.12,'#174E3C'],[.27,'#25715A'],[.36,'#8CCBB0'],[.43,'#2E7E62'],[.64,'#1D5E48'],[.85,'#134434'],[1,'#0B2C21']]);
+const W_SPECK=[],W_STREAK=[];
+(()=>{const r=rng(5);for(let i=0;i<90;i++)W_SPECK.push({a:r()*6.283,u:.04+r()*.9,s:.6+r()*1.1,d:r()<.65});
+  for(let i=0;i<20;i++)W_STREAK.push({a:r()*6.283,u:.08+r()*.84,l:.25+r()*.5});})();
+
+function drawWheel(c,phi,alpha,sc,spin){
+  c.save();c.globalAlpha=alpha;c.translate(WX,WY);c.scale(sc,sc);c.translate(-WX,-WY);
+  const ry=WR*PP,sy=WY+WT+16;
+  let g=c.createRadialGradient(WX,sy,0,WX,sy,WR*1.3);g.addColorStop(0,'rgba(22,32,42,.24)');g.addColorStop(1,'rgba(22,32,42,0)');
+  c.save();c.translate(WX,sy);c.scale(1,.14);c.translate(-WX,-sy);c.fillStyle=g;c.beginPath();c.arc(WX,sy,WR*1.3,0,7);c.fill();c.restore();
+  g=c.createLinearGradient(WX-WR,0,WX+WR,0);g.addColorStop(0,'#0A1015');g.addColorStop(.27,'#4A5661');g.addColorStop(.4,'#1E2A35');g.addColorStop(1,'#070B10');
+  c.fillStyle=g;c.beginPath();c.moveTo(WX+WR,WY);c.lineTo(WX+WR,WY+WT);c.ellipse(WX,WY+WT,WR,ry,0,0,Math.PI,false);c.lineTo(WX-WR,WY);c.ellipse(WX,WY,WR,ry,0,Math.PI,0,true);c.closePath();c.fill();
+  g=c.createRadialGradient(WX-70,WY-14,10,WX,WY,WR);g.addColorStop(0,'#3E4A55');g.addColorStop(.6,'#222D37');g.addColorStop(1,'#151D25');
+  c.fillStyle=g;c.beginPath();c.ellipse(WX,WY,WR,ry,0,0,7);c.fill();
+  [.3,.55,.78,.93].forEach(f=>{c.beginPath();c.ellipse(WX,WY,WR*f,ry*f,0,0,7);c.strokeStyle='rgba(255,255,255,.045)';c.lineWidth=1;c.stroke();});
+  for(let k=0;k<6;k++)for(let j=0;j<4;j++){const a=phi+k*Math.PI/3-j*spin*.07;
+    c.beginPath();c.moveTo(WX+Math.cos(a)*WR*.14,WY+Math.sin(a)*ry*.14);c.lineTo(WX+Math.cos(a)*WR*.95,WY+Math.sin(a)*ry*.95);
+    c.strokeStyle=`rgba(255,255,255,${.06/(1+j*1.4)})`;c.lineWidth=1.5;c.stroke();}
+  c.beginPath();c.ellipse(WX,WY,WR,ry,0,0,7);c.strokeStyle='rgba(255,255,255,.12)';c.lineWidth=1.2;c.stroke();
+  c.beginPath();c.ellipse(WX,WY,WR,ry,0,.08,Math.PI-.08);c.strokeStyle='rgba(255,255,255,.2)';c.stroke();
+  c.restore();
+}
+function drawClay(c,S,phi,t,glazeP,dropY,sq,spin){
+  const h=S.h*(1-sq),rs=S.r.map(v=>v*(1+sq*.7)),base=WY+dropY,r0=rs[0],rT=rs[NR-1],yT=base-h;
+  const rAt=y=>{if(y>=base)return r0;if(y<=yT)return rT;const u=(base-y)/h*(NR-1),i=Math.floor(u),f=u-i;return rs[i]+(rs[Math.min(i+1,NR-1)]-rs[i])*f;};
+  const path=()=>{c.beginPath();c.moveTo(WX+r0,base);for(let i=1;i<NR;i++)c.lineTo(WX+rs[i],base-i/(NR-1)*h);
+    c.ellipse(WX,yT,Math.max(rT,.01),Math.max(rT*PP,.01),0,0,Math.PI,true);
+    for(let i=NR-1;i>=0;i--)c.lineTo(WX-rs[i],base-i/(NR-1)*h);
+    c.ellipse(WX,base,r0,r0*PP,0,Math.PI,0,true);c.closePath();};
+  const rows=(gr,y0,y1)=>{c.fillStyle=gr;for(let y=y0;y<y1;y+=1.5){const r=rAt(y)+2;c.save();c.translate(WX,y);c.scale(r,1);c.fillRect(-1,0,2,2.1);c.restore();}};
+  if(dropY===0){
+    c.beginPath();c.ellipse(WX,WY,r0+16,(r0+16)*PP,0,0,7);c.fillStyle='rgba(122,64,38,.22)';c.fill();
+    c.beginPath();c.ellipse(WX,WY+1,r0+3,(r0+3)*PP,0,0,7);c.fillStyle='rgba(0,0,0,.28)';c.fill();}
+  const top=yT-rT*PP-2,bot=base+r0*PP+2;
+  c.save();path();c.clip();
+  rows(gClay,top,bot);
+  if(dropY===0)W_SPECK.forEach(p=>{const a=p.a+phi,cs=Math.cos(a);if(cs<.1)return;const y=base-p.u*h,r=rAt(y);
+    c.fillStyle=p.d?`rgba(70,30,12,${.35*cs})`:`rgba(255,228,205,${.3*cs})`;c.beginPath();c.arc(WX+r*Math.sin(a),y+r*PP*cs,p.s,0,7);c.fill();});
+  const ringA=clamp01((t-2.9)/1.4);
+  if(ringA>0)for(let y=yT+10;y<base-6;y+=11){const r=rAt(y);
+    c.beginPath();c.ellipse(WX,y,r,r*PP,0,0,Math.PI);c.strokeStyle=`rgba(60,24,10,${.16*ringA})`;c.lineWidth=1;c.stroke();
+    c.beginPath();c.ellipse(WX,y+1.6,r,r*PP,0,0,Math.PI);c.strokeStyle=`rgba(255,226,200,${.1*ringA})`;c.stroke();}
+  if(glazeP>0){const gy=yT-12+(h*.48+12)*(1-Math.pow(1-glazeP,3)),rG=rAt(gy);
+    c.save();c.beginPath();c.moveTo(WX-240,top-5);c.lineTo(WX+240,top-5);c.lineTo(WX+240,gy);c.lineTo(WX+rG,gy);
+    c.ellipse(WX,gy,rG,rG*PP,0,0,Math.PI,false);c.lineTo(WX-240,gy);c.closePath();c.clip();
+    rows(gGlaze,top,gy+rG*PP+2);c.restore();
+    c.beginPath();c.ellipse(WX,gy,rG,rG*PP,0,0,Math.PI);c.strokeStyle='rgba(8,36,27,.4)';c.lineWidth=1.3;c.stroke();}
+  if(dropY===0&&spin>.02)W_STREAK.forEach(s=>{const y=base-s.u*h,r=rAt(y);let started=false,vis=0,n=0;c.beginPath();
+    for(let j=0;j<=8;j++){const a=s.a+phi+s.l*j/8,cs=Math.cos(a);if(cs<=0)continue;const x=WX+r*Math.sin(a),yy=y+r*PP*cs;
+      started?c.lineTo(x,yy):c.moveTo(x,yy);started=true;vis+=cs;n++;}
+    if(!n)return;c.strokeStyle=`rgba(255,238,222,${.24*(vis/n)*spin})`;c.lineWidth=1.1;c.stroke();});
+  c.restore();
+  if(S.o>.01&&rT>4){
+    c.beginPath();c.ellipse(WX,yT,rT,rT*PP,0,0,7);c.fillStyle=glazeP>0?'#2B7A5E':'#C9875F';c.fill();
+    const ri=Math.max(0,(rT-8)*S.o);
+    if(ri>1){const g=c.createLinearGradient(0,yT-ri*PP,0,yT+ri*PP);
+      g.addColorStop(0,glazeP>0?'#041812':'#1A0D07');g.addColorStop(1,glazeP>0?'#15473A':'#4A2615');
+      c.beginPath();c.ellipse(WX,yT+.8,ri,ri*PP,0,0,7);c.fillStyle=g;c.fill();}
+    c.beginPath();c.ellipse(WX,yT,rT,rT*PP,0,.15,Math.PI-.15);c.strokeStyle='rgba(255,235,215,.35)';c.lineWidth=1;c.stroke();}
+}
+let wRAF=0,wT0=0,wk=1,txtShown=false;
+function drawScene(t){
+  wctx.setTransform(wk,0,0,wk,0,0);wctx.clearRect(0,0,1600,900);
+  const phi=phiAt(t),spin=spinAt(t);
+  drawWheel(wctx,phi,clamp01(t/.5),.94+.06*ease(clamp01(t/.6)),spin);
+  if(t<.5)return;
+  let dropY=0,sq=0,al=1;
+  if(t<T_LAND){const p=(t-.5)/(T_LAND-.5);dropY=-452*(1-p*p);al=clamp01(p*4);}
+  else{const d=t-T_LAND;sq=.17*Math.exp(-7*d)*Math.cos(15*d);}
+  wctx.globalAlpha=al;drawClay(wctx,shapeAt(t),phi,t,clamp01((t-4.75)/.95),dropY,sq,spin);wctx.globalAlpha=1;
+}
+function showText(on){$$('.s-close .thanks, .s-close .q').forEach(e=>e.classList.toggle('show',on));}
+function wheelFrame(now){const t=(now-wT0)/1000;drawScene(Math.min(t,T_END));
+  if(t>=T_TEXT&&!txtShown){txtShown=true;showText(true);}
+  if(t<T_END)wRAF=requestAnimationFrame(wheelFrame);}
+function closeScene(on){
+  cancelAnimationFrame(wRAF);
+  if(!on){showText(false);txtShown=false;return;}
+  const s=parseFloat(getComputedStyle(root).getPropertyValue('--s'))||1;
+  wk=Math.min(3,s*(devicePixelRatio||1));wcv.width=Math.round(1600*wk);wcv.height=Math.round(900*wk);
+  showText(false);txtShown=false;
+  if(reduceMotion){drawScene(T_END);showText(true);txtShown=true;return;}
+  wT0=performance.now();wRAF=requestAnimationFrame(wheelFrame);
+}
+
+/* ================= Notes ================= */
+const NOTES=[
+ {t:20,p:['Open with the answer: Go, with conditions.','Roadmap: market, costs, break-even, then how to enter with low risk.']},
+ {t:35,p:['Idaho Falls is young (median age 33.7) and family-heavy: 28% under 18.','The metro grew 1.4% in 2025, and Idaho led all states in growth 2015–2025.','So: kids, families and date nights are the front door.']},
+ {t:35,p:['Direct competition is thin: the Art Museum runs just three clay classes a month, 8 seats each.','Possibly Picasso overlaps paint-a-pot and parties only.','Nobody in town offers the whole ladder, from try-it to membership.']},
+ {t:30,p:['Our prices match the market, not undercut it.','6-week course at $250 matches Coeur d\'Alene and sits below the U of U\'s $335.','Raising prices 10% adds about $2,400 a month. Discounting loses money.']},
+ {t:35,p:['Lease: fastest, least cash, easy exit.','Buying is cheaper monthly but ties up $55K+ before demand is proven.','Building pushes break-even above expected sales. Not now.']},
+ {t:35,p:['Clay at distributor cost: ~38% below small-order list price. The catch: ship full loads so freight doesn\'t eat it.','The Art Museum gap: 3 classes a month, 2–4 weeks per firing, no outside work. Our position: learn, then keep practicing.','Supply counter starts with preorders. Stock only what sells.']},
+ {t:30,p:['Lean start: 10 wheels, 2 kilns. Saves $14,500 and about $180 a month on the loan.','Rule: buy only to fix a measured bottleneck. An extra wheel pays back after ~15 more course seats.','Two kilns, not one, so firing never stops. Add the 3rd at 35+ members.']},
+ {t:35,p:['$177,600 fully supplied; $163,100 lean.','A fifth of it is a cash cushion for the ramp-up months.','Inventory is $11K, not $75K, because Artistic Industries restocks at cost.']},
+ {t:30,p:['$12,400 a month in fixed costs; staff and rent are 77%.','Add the $2,211 loan payment: $14,611 cash out.','Variable costs take about 38¢ of every sales dollar.']},
+ {t:45,p:['Operating break-even: $19,870 a month, an 18.5% cushion.','Cash break-even, including the loan, is $23,413. That is only 3.9% below expected.','In customers: about 43 members, 31 course seats and 87 class seats a month.']},
+ {t:50,p:['Base is a planning case, not a forecast. Two separate models (ours and Matthew\'s) both clear only ~$500–600 a month.','Click Conservative: negative, never recovers. Click Stretch: losses repaid in ~14 months.','Back to Base, levers on: lean start + 10% price gets losses repaid by month 16.']},
+ {t:60,p:['Closing remarks.','Thank the owner and open for questions.']}];
+const slides=$$('.slide'),N=slides.length,dotsBox=$('#dots');
+const cumT=[];NOTES.reduce((a,n,i)=>(cumT[i]=a+n.t),0);
+slides.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Go to slide '+(i+1));b.onclick=()=>go(i);dotsBox.appendChild(b);});
+let idx=-1,timerStart=null;
+function pad(n){return String(n).padStart(2,'0');}
+function mmss(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+pad(s%60);}
+function updNotes(){const s=slides[idx];$('#nName').textContent=s.dataset.who;$('#nSec').textContent=`${s.dataset.sec} · slide ${idx+1} · budget ${mmss(NOTES[idx].t)}`;
+  $('#nPts').innerHTML=NOTES[idx].p.map(x=>`<li>${x}</li>`).join('');tick();}
+function tick(){const el=timerStart?(performance.now()-timerStart)/1000:0;$('#nClock').textContent=mmss(el)+' / 8:00';
+  const target=cumT[idx];const ok=el<=target;
+  $('#nPace').innerHTML=`Finish this slide by <b class="${ok?'ok':'over'}">${mmss(target)}</b><br>${ok?'On pace':'Over pace by '+mmss(el-target)}`;}
+setInterval(()=>{if($('#notes').classList.contains('open'))tick();},500);
+
+function go(n){
+  n=Math.max(0,Math.min(N-1,n));if(n===idx)return;
+  if(idx>=0&&!timerStart&&n>0)timerStart=performance.now();
+  const prev=idx;idx=n;
+  slides.forEach((s,i)=>{s.classList.toggle('active',i===n);s.classList.toggle('before',i<n);});
+  $$('#dots button').forEach((b,i)=>b.classList.toggle('on',i===n));
+  $('#counter').innerHTML=`${pad(n+1)} <span>/ ${pad(N)}</span>`;
+  $('#progress').style.width=((n)/(N-1)*100)+'%';
+  const s=slides[n];$('#who').innerHTML=n===0?'':`<b>${s.dataset.who}</b> · ${s.dataset.sec}`;
+  $$('.num[data-to]',s).forEach((nd,i)=>countUp(nd,350+i*90));
+  donutEnter(s.contains($('#donut')));
+  if(s.contains($('#cash')))scenarioEnter();
+  closeScene(s.classList.contains('s-close'));
+  if(n>0)$('#hint').style.opacity=0;
+  history.replaceState(null,'','#'+(n+1));
+  updNotes();
+}
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if(['ArrowRight','PageDown','Enter'].includes(k)||(k===' '&&!e.shiftKey)){e.preventDefault();go(idx+1);}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(k)||(k===' '&&e.shiftKey)){e.preventDefault();go(idx-1);}
+  else if(k==='Home')go(0);else if(k==='End')go(N-1);
+  else if(k==='n'||k==='N')$('#notes').classList.toggle('open');
+  else if(k==='t'||k==='T'){timerStart=performance.now();tick();}
+  else if(k==='f'||k==='F'){if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.();}
+});
+// keep buttons from swallowing Space/Enter navigation
+$$('button').forEach(b=>b.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();}}));
+let tx=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(idx+(dx<0?1:-1));tx=null;});
+addEventListener('hashchange',()=>{const h=parseInt(location.hash.slice(1));if(!isNaN(h))go(h-1);});
+const start=parseInt(location.hash.slice(1));
+requestAnimationFrame(()=>go(isNaN(start)?0:start-1));
+})();
+</script>
+</body>
+</html>
